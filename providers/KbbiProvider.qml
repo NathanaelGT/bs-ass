@@ -9,10 +9,13 @@ Singleton {
   readonly property string name: "KBBI"
   readonly property string desc: "Official Indonesian dictionary (KBBI VI)"
   readonly property url logo: "../assets/kbbi.svg"
+  readonly property url view: Qt.resolvedUrl("KBBIView.qml")
+  readonly property int viewWidth: Math.round(620 * Theme.scale)
+  readonly property bool viewOwnsInput: true
   readonly property var params: []
   readonly property string errorText: "KBBI lookup failed"
 
-  readonly property int maxItems: 8
+  readonly property int maxEntries: 8
 
   readonly property var palette: [Theme.primary, Theme.green, Theme.yellow, Theme.red, Qt.color("#cba6f7"), Qt.color("#f5c2e7"), Qt.color("#94e2d5"), Qt.color("#fab387")]
 
@@ -40,15 +43,15 @@ Singleton {
         error: root.errorText
       }
     }
-    const items = root.mapItems(raw)
-    if (items.length === 0) {
+    const entries = root.mapEntries(raw)
+    if (entries.length === 0) {
       return {
         results: [],
         error: "Not found in KBBI"
       }
     }
     return {
-      results: items,
+      results: entries,
       error: ""
     }
   }
@@ -64,22 +67,27 @@ Singleton {
     const out = []
     const results = ctx.results || []
     for (let i = 0; i < results.length; i++) {
-      const item = results[i]
-      out.push({
-        key: "kbbi:" + i,
-        title: root.titleRich(item.word, item.syn),
-        titleRich: true,
-        titleColor: Theme.overlay,
-        subtitle: root.defRich(item.def, item.example),
-        subtitleRich: true,
-        subtitleColor: Theme.text,
-        glyph: "",
-        image: "",
-        badge: String(i + 1),
-        badgeColor: i < root.palette.length ? root.palette[i] : Theme.surfaceHigh,
-        action: "copy",
-        copyText: item.def
-      })
+      const entry = results[i]
+      const meanings = entry.meanings || []
+      for (let j = 0; j < meanings.length; j++) {
+        const meaning = meanings[j]
+        const index = out.length
+        out.push({
+          key: "kbbi:" + index,
+          title: root.titleRich(entry.word, meaning.syn),
+          titleRich: true,
+          titleColor: Theme.overlay,
+          subtitle: root.defRich(meaning.def, meaning.example),
+          subtitleRich: true,
+          subtitleColor: Theme.text,
+          glyph: "",
+          image: "",
+          badge: String(index + 1),
+          badgeColor: index < root.palette.length ? root.palette[index] : Theme.surfaceHigh,
+          action: "copy",
+          copyText: meaning.def
+        })
+      }
     }
     return out
   }
@@ -122,23 +130,22 @@ Singleton {
     }
   }
 
-  function mapItems(html) {
+  function mapEntries(html) {
     const out = []
     const blocks = root.entryBlocks(html)
-    for (let i = 0; i < blocks.length; i++) {
+    for (let i = 0; i < blocks.length && out.length < root.maxEntries; i++) {
       const word = root.entryName(blocks[i].heading)
       if (word.length === 0) {
         continue
       }
       const meanings = root.meaningsOf(blocks[i].list)
-      for (let j = 0; j < meanings.length && out.length < root.maxItems; j++) {
-        out.push({
-          word: word,
-          syn: meanings[j].syn,
-          def: meanings[j].def,
-          example: meanings[j].example
-        })
+      if (meanings.length === 0) {
+        continue
       }
+      out.push({
+        word: word,
+        meanings: meanings
+      })
     }
     return out
   }
@@ -212,8 +219,12 @@ Singleton {
     const key = String(number)
     const digits = "0123456789"
     const marks = "⁰¹²³⁴⁵⁶⁷⁸⁹"
-    const at = key.length === 1 ? digits.indexOf(key) : -1
-    return at >= 0 ? marks.charAt(at) : key
+    let out = ""
+    for (let i = 0; i < key.length; i++) {
+      const at = digits.indexOf(key.charAt(i))
+      out += at >= 0 ? marks.charAt(at) : key.charAt(i)
+    }
+    return out
   }
 
   function meaningsOf(list) {
@@ -226,10 +237,14 @@ Singleton {
       if (def.length === 0) {
         continue
       }
+      const labels = root.labelsOf(item)
+      const examples = root.examplesOf(item)
       out.push({
-        syn: root.labelsOf(item),
+        labels: labels,
+        syn: labels.join(", "),
         def: def,
-        example: root.exampleOf(item)
+        example: examples.length > 0 ? examples[0] : "",
+        examples: examples
       })
     }
     return out
@@ -248,10 +263,13 @@ Singleton {
       const title = String(match[1])
       const cut = title.indexOf(":")
       const name = cut > 0 ? title.slice(0, cut).trim() : title.trim()
-      out.push(name.length > 0 ? name : code)
+      const label = name.length > 0 ? name : code
+      if (out.indexOf(label) < 0) {
+        out.push(label)
+      }
       match = re.exec(block)
     }
-    return out.join(", ")
+    return out
   }
 
   function labelBlock(item) {
@@ -292,24 +310,50 @@ Singleton {
     return text.replace(/\s*[;:]\s*$/, "")
   }
 
-  function exampleOf(item) {
+  function examplesOf(item) {
+    const out = []
     const re = /<font color="grey">([\s\S]*?)<\/font>/g
     const raw = String(item)
     let match = re.exec(raw)
     while (match !== null) {
       const text = root.plainText(match[1])
-      if (text.length > 0 && !/^[\s;:.,]+$/.test(text)) {
-        return text
+      if (text.length > 0 && !/^[\s;:.,]+$/.test(text) && out.indexOf(text) < 0) {
+        out.push(text)
       }
       match = re.exec(raw)
     }
-    return ""
+    return out
+  }
+
+  function decodeEntity(match, body) {
+    if (body.charAt(0) === "#") {
+      const hex = body.charAt(1).toLowerCase() === "x"
+      const code = parseInt(hex ? body.slice(2) : body.slice(1), hex ? 16 : 10)
+      if (isNaN(code) || code <= 0 || code > 0x10ffff) {
+        return match
+      }
+      return String.fromCodePoint(code)
+    }
+    const named = {
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: "\"",
+      apos: "'",
+      nbsp: " ",
+      copy: "©",
+      rarr: "→",
+      harr: "↔",
+      rArr: "⇒"
+    }
+    return named[body] !== undefined ? named[body] : match
   }
 
   function plainText(html) {
     let text = String(html === undefined || html === null ? "" : html)
+    text = text.replace(/<sup>([^<]*)<\/sup>/g, root.supMark)
     text = text.replace(/<[^>]*>/g, "")
-    text = text.replace(/&#x21E2;/g, "⇒").replace(/&copy;/g, "©").replace(/&nbsp;/g, " ").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    text = text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]+);/g, root.decodeEntity)
     return text.replace(/\s+/g, " ").trim()
   }
 
