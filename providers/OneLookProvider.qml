@@ -9,13 +9,17 @@ Singleton {
   readonly property string name: "OneLook"
   readonly property string desc: "Find English definition and related words"
   readonly property url logo: "../assets/onelook.svg"
+  readonly property url view: Qt.resolvedUrl("OneLookView.qml")
+  readonly property int viewWidth: Math.round(620 * Theme.scale)
+  readonly property bool viewOwnsInput: true
+  readonly property int maxItems: 20
   readonly property var params: []
   readonly property string errorText: "Search failed"
 
   readonly property var palette: [Theme.primary, Theme.green, Theme.yellow, Theme.red, Qt.color("#cba6f7"), Qt.color("#f5c2e7"), Qt.color("#94e2d5"), Qt.color("#fab387")]
 
   function buildUrl(ctx) {
-    return "https://onelook.com/api/sug?max=9&s=" + encodeURIComponent(ctx.term)
+    return "https://onelook.com/api/sug?max=" + root.maxItems + "&s=" + encodeURIComponent(ctx.term)
   }
 
   function requestArgs(url) {
@@ -133,7 +137,7 @@ Singleton {
     if (!data || typeof data.length !== "number") {
       return out
     }
-    for (let i = 0; i < data.length && out.length < 8; i++) {
+    for (let i = 0; i < data.length && out.length < root.maxItems; i++) {
       const item = data[i]
       const word = item && item.word ? String(item.word) : ""
       if (word.length === 0) {
@@ -150,7 +154,8 @@ Singleton {
       out.push({
         word: word,
         def: split.text,
-        syn: split.syn
+        syn: split.syn,
+        synonyms: split.synonyms
       })
     }
     return out
@@ -163,28 +168,52 @@ Singleton {
   function splitBrackets(cleaned) {
     const text = String(cleaned)
     const groups = text.match(/\[[^\]]*\]/g)
-    let syn = ""
+    let rawSyn = ""
     if (groups && groups.length > 0) {
-      syn = groups[0].slice(1, -1).trim()
+      const parts = []
+      for (let i = 0; i < groups.length; i++) {
+        parts.push(groups[i].slice(1, -1))
+      }
+      rawSyn = parts.join(",")
     }
+    const synonyms = root.parseSynonyms(rawSyn)
     return {
       text: text.replace(/\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim(),
-      syn: syn
+      syn: synonyms.join(", "),
+      synonyms: synonyms
     }
+  }
+
+  function parseSynonyms(raw) {
+    const out = []
+    const parts = String(raw).split(",")
+    for (let i = 0; i < parts.length; i++) {
+      const word = parts[i].replace(/_/g, " ").replace(/\s+/g, " ").trim()
+      if (word.length > 0 && out.indexOf(word) < 0) {
+        out.push(word)
+      }
+    }
+    return out
+  }
+
+  function plainDef(plain) {
+    return String(plain === undefined || plain === null ? "" : plain).replace(/_/g, "").replace(/\s+/g, " ").trim()
   }
 
   function defRich(plain) {
-    const e = String(plain).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    const paired = e.replace(/_([^_]+)_/g, "<i>$1</i>")
-    return paired.replace(/_([^\s_]+)/g, "<i>$1</i>")
+    const e = root.escapeHtml(plain)
+    return e.replace(/_([^\s,.;:!?)]+)/g, "<i>$1</i>").replace(/_/g, "")
   }
 
   function titleRich(word, syn) {
-    const w = String(word).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    const head = "<font color=\"" + Colors.hex(Theme.text) + "\">" + w + "</font>"
+    const head = "<font color=\"" + Colors.hex(Theme.text) + "\">" + root.escapeHtml(word) + "</font>"
     if (!syn || String(syn).length === 0) {
       return head
     }
-    return head + "<font color=\"" + Colors.hex(Theme.overlay) + "\" size=\"-2\"> " + root.defRich(syn) + "</font>"
+    return head + "<font color=\"" + Colors.hex(Theme.overlay) + "\" size=\"-2\"> " + root.escapeHtml(syn) + "</font>"
+  }
+
+  function escapeHtml(text) {
+    return String(text === undefined || text === null ? "" : text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   }
 }
