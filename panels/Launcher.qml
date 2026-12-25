@@ -909,10 +909,11 @@ PanelBase {
 
   function localSession() {
     const stored = root.sessionFor(root.activeProviderKey)
-    if (stored.results.length > 0 && stored.searchedTerm === root.providerTerm) {
+    if (!root.currentProvider || (stored.results.length > 0 && stored.searchedTerm === root.providerTerm)) {
       return stored
     }
-    const parsed = root.currentProvider.parse(root.providerTerm)
+    const viewCtx = customViewLoader.item && customViewLoader.item.parseContext !== undefined ? customViewLoader.item.parseContext : null
+    const parsed = root.currentProvider.parse(root.providerTerm, viewCtx)
     return {
       searchedTerm: root.providerTerm,
       searchedValues: root.providerValuesKey,

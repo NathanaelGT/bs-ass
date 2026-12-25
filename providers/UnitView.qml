@@ -6,15 +6,27 @@ import "../components"
 ProviderView {
   id: root
 
+  property int rememberedCategoryIndex: 0
+
   readonly property int resultValueSize: Math.round(26 * Theme.scale)
   readonly property int resultUnitSize: Math.round(18 * Theme.scale)
   readonly property bool showBrowse: root.trimmedInput.length === 0
   readonly property var categories: root.provider && root.provider.categories ? root.provider.categories : []
+  readonly property var activeCategoryData: {
+    if (root.categories.length === 0) {
+      return null
+    }
+    if (root.rememberedCategoryIndex >= 0 && root.rememberedCategoryIndex < root.categories.length) {
+      return root.categories[root.rememberedCategoryIndex]
+    }
+    return root.categories[0]
+  }
+  readonly property string activeCategoryId: root.activeCategoryData ? String(root.activeCategoryData.id) : ""
   readonly property var parsed: {
     if (!root.provider || root.trimmedInput.length === 0) {
       return null
     }
-    const hit = root.provider.parseTerm(root.trimmedInput)
+    const hit = root.provider.parseTerm(root.trimmedInput, root.activeCategoryId)
     return hit && hit.ok ? hit : null
   }
   readonly property var selectedResult: {
@@ -54,7 +66,7 @@ ProviderView {
   itemColor: function (item) {
     return item && item.color ? item.color : ""
   }
-  searchPlaceholder: "Enter a value and unit, e.g. 5 km"
+  searchPlaceholder: "Enter a value"
   searchIconName: "arrows-exchange"
   errorBorder: true
   debouncedSearch: false
@@ -63,15 +75,21 @@ ProviderView {
   listSearchingText: "Conversions appear here"
   listErrorText: "No conversions"
   listNoItemsText: "Conversions appear here"
-  errorHint: "Try 5 km, 100 °F, or 2 GiB"
+  errorHint: "Try 5, 5 km, 100 °F, or 2 GiB"
   showRetry: false
   noResultsNoun: "conversions"
-  noResultsHint: "Type a value and a unit, for example 5 km"
+  noResultsHint: "Type a value or unit, for example 5 or 5 km"
   showNoResultsIcon: false
   idleStatus: "browse"
   emptyStatus: "empty"
   enterCopyTarget: "result"
   shortcutCopyTarget: "result"
+  parseContext: ({
+      category: root.activeCategoryId
+    })
+  preferredSelectedIndex: function () {
+    return root.showBrowse ? root.rememberedCategoryIndex : 0
+  }
   footerHint: root.showResults ? "Enter copies result" : "Click a unit to convert 1 of it"
   footerActions: root.showResults ? [
     {
@@ -113,6 +131,7 @@ ProviderView {
       categoryCount: root.categories.length,
       categories: cats,
       selectedCategory: root.selectedCategoryData ? String(root.selectedCategoryData.id) : "",
+      activeCategory: root.activeCategoryId,
       selectedCategoryUnits: units,
       sideScrollY: root.listScrollY
     }
@@ -183,6 +202,12 @@ ProviderView {
   onCopyRequested: target => {
     if (target === "result") {
       root.copyResult()
+    }
+  }
+
+  onItemSelected: index => {
+    if (root.showBrowse && index >= 0 && index < root.categories.length) {
+      root.rememberedCategoryIndex = index
     }
   }
 

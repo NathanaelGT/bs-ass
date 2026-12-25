@@ -460,6 +460,36 @@ Singleton {
     return out
   }
 
+  function categoryById(id) {
+    const key = String(id === undefined || id === null ? "" : id).trim().toLowerCase()
+    if (key.length === 0) {
+      return null
+    }
+    for (let i = 0; i < root.categories.length; i++) {
+      if (root.categories[i].id === key) {
+        return root.categories[i]
+      }
+    }
+    return null
+  }
+
+  function defaultUnitOf(cat) {
+    if (!cat) {
+      return null
+    }
+    if (cat.bytes) {
+      return cat.bytes
+    }
+    const units = cat.units || []
+    for (let i = 0; i < units.length; i++) {
+      const offset = units[i].o === undefined ? 0 : units[i].o
+      if (units[i].f === 1 && offset === 0) {
+        return units[i]
+      }
+    }
+    return units.length > 0 ? units[0] : null
+  }
+
   function findUnit(text) {
     const symbol = root.symbolKey(text)
     for (let c = 0; c < root.categories.length; c++) {
@@ -493,7 +523,7 @@ Singleton {
     return null
   }
 
-  function parseTerm(term) {
+  function parseTerm(term, defaultCategoryId) {
     const match = term.match(/^([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))?\s*(.*)$/)
     if (!match) {
       return {
@@ -503,12 +533,6 @@ Singleton {
     }
     const numberText = match[1]
     const unitText = match[2].trim()
-    if (unitText.length === 0) {
-      return {
-        ok: false,
-        message: "Add a unit, for example 5 km"
-      }
-    }
     const amount = numberText === undefined ? 1 : Number(numberText.replace(",", "."))
     if (!isFinite(amount)) {
       return {
@@ -516,11 +540,29 @@ Singleton {
         message: "Could not read the amount in \"" + term + "\""
       }
     }
-    const hit = root.findUnit(unitText)
-    if (!hit) {
-      return {
-        ok: false,
-        message: "Unknown unit \"" + unitText + "\""
+    let hit = null
+    let implicitUnit = false
+    if (unitText.length === 0) {
+      const cat = root.categoryById(defaultCategoryId)
+      const unit = root.defaultUnitOf(cat)
+      if (!cat || !unit) {
+        return {
+          ok: false,
+          message: "Add a unit, for example 5 km"
+        }
+      }
+      hit = {
+        cat: cat,
+        unit: unit
+      }
+      implicitUnit = true
+    } else {
+      hit = root.findUnit(unitText)
+      if (!hit) {
+        return {
+          ok: false,
+          message: "Unknown unit \"" + unitText + "\""
+        }
       }
     }
     const offset = hit.unit.o === undefined ? 0 : hit.unit.o
@@ -529,6 +571,7 @@ Singleton {
       amount: amount,
       cat: hit.cat,
       unit: hit.unit,
+      implicitUnit: implicitUnit,
       base: (amount + offset) * hit.unit.f
     }
   }
@@ -616,7 +659,7 @@ Singleton {
     return out
   }
 
-  function parse(text) {
+  function parse(text, ctx) {
     const term = String(text === undefined || text === null ? "" : text).trim()
     if (term.length === 0) {
       return {
@@ -624,7 +667,8 @@ Singleton {
         error: ""
       }
     }
-    const parsed = root.parseTerm(term)
+    const categoryId = typeof ctx === "string" ? ctx : (ctx && ctx.category ? ctx.category : "")
+    const parsed = root.parseTerm(term, categoryId)
     if (!parsed.ok) {
       return {
         results: [],

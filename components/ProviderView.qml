@@ -37,6 +37,8 @@ Item {
   property string footerHint: ""
   property var footerActions: []
   property var extraState: null
+  property var parseContext: null
+  property var preferredSelectedIndex: null
   property var items: root.results
   property var itemTitle: function (item) {
     return item && item.word !== undefined && item.word !== null ? String(item.word) : ""
@@ -49,6 +51,7 @@ Item {
   }
 
   signal copyRequested(string target)
+  signal itemSelected(int index)
 
   readonly property int barHeight: Math.round(34 * Theme.scale)
   readonly property int paneHeight: Math.round(260 * Theme.scale)
@@ -236,6 +239,7 @@ Item {
     root.selectedIndex = index
     root.resetDetailScroll()
     root.ensureListVisible(index)
+    root.itemSelected(index)
   }
 
   function resetDetailScroll() {
@@ -347,7 +351,8 @@ Item {
     detailScroll.snap()
     detailFlick.contentY = 0
     if (root.sideRows.length > 0) {
-      root.selectedIndex = 0
+      const preferred = root.preferredSelectedIndex ? root.preferredSelectedIndex() : 0
+      root.selectedIndex = Math.max(0, Math.min(root.sideRows.length - 1, preferred))
       Qt.callLater(function () {
         root.ensureListVisible(root.selectedIndex)
       })
