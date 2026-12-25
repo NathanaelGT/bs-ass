@@ -9,6 +9,9 @@ Singleton {
   readonly property string name: "Units"
   readonly property string desc: "Convert length, weight, temperature, volume, time and data size"
   readonly property url logo: "../assets/unit.svg"
+  readonly property url view: Qt.resolvedUrl("UnitView.qml")
+  readonly property int viewWidth: Math.round(620 * Theme.scale)
+  readonly property bool viewOwnsInput: true
   readonly property var params: []
   readonly property string errorText: "Conversion failed"
   readonly property bool local: true
@@ -18,6 +21,7 @@ Singleton {
     {
       id: "length",
       color: Theme.primary,
+      desc: "Distance and length, metric and imperial",
       units: [
         {
           s: "m",
@@ -96,6 +100,7 @@ Singleton {
     {
       id: "weight",
       color: Theme.green,
+      desc: "Mass and weight, metric and imperial",
       units: [
         {
           s: "t",
@@ -144,6 +149,7 @@ Singleton {
     {
       id: "temperature",
       color: Theme.red,
+      desc: "Celsius, Fahrenheit, Kelvin and Rankine",
       units: [
         {
           s: "°C",
@@ -178,6 +184,7 @@ Singleton {
     {
       id: "volume",
       color: Theme.yellow,
+      desc: "Liquid and dry capacity",
       units: [
         {
           s: "m³",
@@ -263,6 +270,7 @@ Singleton {
     {
       id: "time",
       color: Qt.color("#cba6f7"),
+      desc: "Durations from nanoseconds to years",
       units: [
         {
           s: "yr",
@@ -329,6 +337,7 @@ Singleton {
     {
       id: "data",
       color: Qt.color("#94e2d5"),
+      desc: "Digital storage in binary and decimal units",
       kind: "data",
       bytes: {
         s: "B",
