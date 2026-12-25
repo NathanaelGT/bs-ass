@@ -5,8 +5,9 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
 ## Testing
 
 - Test in the sandbox: `tools/sandbox/sandbox`, guide in `docs/agents/sandbox.md`. Use the real
-  desktop only for what that guide lists under "What needs the real desktop", and for one short
-  final check of a finished change.
+  desktop only for what that guide lists under "What needs the real desktop", and for the mandatory
+  final check of a finished change. Passing sandbox tests and `smoke` do not finish a change on
+  their own: finish with the real-desktop check below so the live shell has actually loaded it.
 - Nothing done inside the sandbox needs permission or a notification beforehand, including mouse,
   typing, sound, lock, device changes and the power menu. Never send the user a notification about
   sandbox testing. The ask and announce rules below are for the real desktop only.
@@ -14,14 +15,20 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
 
 ## Testing on the real desktop
 
-- The short final check needs no permission: reload, open a panel through the test driver, take a
-  screenshot, read the log.
+- The short final check is required before reporting a change done, and needs no permission:
+  reload the live shell (the running config has watchers off, so unreloaded edits are still old
+  code), re-arm the test driver, open the panel on eDP-1 through the test driver, and capture only
+  the panel or bar through the test-driver IPC: `test shotPanel <name> eDP-1` or `test shotBar
+  eDP-1`, poll `test shotPoll` until `done:true`, then read that tight crop. Never read a
+  full-screen `grim`; it wastes tokens. Check `test reloadError`, and read the log where it is
+  captured (the live shell's stdout/stderr is often `/dev/null`, so `test reloadError` is the
+  reliable check). Close the panel and end test mode afterwards.
 - Ask first, and wait for the answer, before anything that moves the cursor, types, makes sound,
   takes focus, or changes a device or connection. Then announce it with
   `quickshell ipc call notify send <body> normal` and wait 2 s before doing it.
 - Test on **eDP-1** unless told otherwise, and do not move testing to another monitor unless the
   task needs it. The user works on HDMI-A-1, so eDP-1 testing does not disturb them; panel
-  instances are per-screen. Look at a `grim` capture; never assert a visual result
+  instances are per-screen. Rely on the tight driver capture; never assert a visual result
   from reading code.
 - Prefer the test driver over injected input: after every reload
   `quickshell ipc call test setActive true`. `test openPanel <name>` (defaults to eDP-1) and
