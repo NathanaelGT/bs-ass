@@ -142,8 +142,8 @@ BarButton {
 
       anchors.centerIn: parent
       visible: opacity > 0
-      name: Notifs.dnd ? "bell-off" : root.bannerScreen && root.count > 0 ? "bell-ringing" : "bell"
-      color: root.bannerScreen && root.count > 0 ? Theme.primary : Theme.text
+      name: Notifs.dnd ? "bell-off" : root.count > 0 ? "bell-ringing" : "bell"
+      color: root.count > 0 ? Theme.primary : Theme.text
       font.pixelSize: Theme.iconSizeLarge
     }
   }
