@@ -271,26 +271,41 @@ PanelWindow {
       width: screen.width
       height: Theme.barThickness
 
-      Rectangle {
+      Item {
         id: bannerLobe
 
-        x: root.bellRestX
-        y: (Theme.barThickness - Theme.capsuleThickness) / 2
-        width: notifWidget.width + root.centerGap * (1 - root.bellInfo.separation)
-        height: Theme.capsuleThickness + Math.max(0, root.bellInfo.expand)
-        radius: Theme.capsuleRadius
-        topRightRadius: Theme.capsuleRadius * root.bellInfo.separation
-        bottomRightRadius: Theme.capsuleRadius * root.bellInfo.separation
-        color: root.bellInfo.hovered ? Theme.capsuleHover : Theme.capsuleFill
+        x: root.bellRestX - Theme.shadowPad
+        y: (Theme.barThickness - Theme.capsuleThickness) / 2 - Theme.shadowPad
+        width: notifWidget.width + root.centerGap * (1 - root.bellInfo.separation) + Theme.shadowPad * 2
+        height: Theme.capsuleThickness + Math.max(0, root.bellInfo.expand) + Theme.shadowPad * 2
         opacity: root.bellInfo.lobeOpacity
         visible: root.laptop && Notifs.bannerVisible && opacity > 0
-        antialiasing: true
         z: -1
 
-        Behavior on color {
-          ColorAnimation {
-            duration: 120
+        Rectangle {
+          id: bannerLobeSurface
+
+          x: Theme.shadowPad
+          y: Theme.shadowPad
+          width: notifWidget.width + root.centerGap * (1 - root.bellInfo.separation)
+          height: Theme.capsuleThickness + Math.max(0, root.bellInfo.expand)
+          radius: Theme.capsuleRadius
+          topRightRadius: Theme.capsuleRadius * root.bellInfo.separation
+          bottomRightRadius: Theme.capsuleRadius * root.bellInfo.separation
+          color: root.bellInfo.hovered ? Theme.capsuleHover : Theme.capsuleFill
+          antialiasing: true
+          visible: false
+
+          Behavior on color {
+            ColorAnimation {
+              duration: 120
+            }
           }
+        }
+
+        PanelShadow {
+          shadowSource: bannerLobeSurface
+          shadowOpacity: Theme.shadowOpacity * (1 - root.bellInfo.separation)
         }
       }
 

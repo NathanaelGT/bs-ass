@@ -17,7 +17,7 @@ PanelWindow {
     left: true
     right: true
   }
-  implicitHeight: Theme.barThickness + Theme.bannerMaxExpand
+  implicitHeight: Theme.barThickness + Theme.shadowPad + Theme.bannerMaxExpand
 
   readonly property string screenId: modelData ? modelData.name : ""
   readonly property bool laptop: screenId === "eDP-1"

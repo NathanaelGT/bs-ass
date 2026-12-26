@@ -509,23 +509,78 @@ Item {
     enabled: root.open
   }
 
-  Rectangle {
+  Item {
     id: rightLobe
 
-    x: root.bellWidth + root.centerGap
-    y: root.pillY
-    width: Math.max(0, root.blobWidth - root.bellWidth - root.centerGap)
-    height: Theme.capsuleThickness + root.expand
-    radius: Theme.capsuleRadius
-    topLeftRadius: root.innerRadius
-    bottomLeftRadius: root.innerRadius
-    color: root.hovered ? Theme.capsuleHover : Theme.capsuleFill
+    x: root.bellWidth + root.centerGap - Theme.shadowPad
+    y: root.pillY - Theme.shadowPad
+    width: Math.max(0, root.blobWidth - root.bellWidth - root.centerGap) + Theme.shadowPad * 2
+    height: Theme.capsuleThickness + root.expand + Theme.shadowPad * 2
     opacity: root.lobeOpacity
-    antialiasing: true
+    visible: opacity > 0
+    layer.enabled: true
+    layer.effect: MultiEffect {
+      maskEnabled: true
+      maskSource: rightLobeMask
+      maskSpreadAtMin: 1.0
+      maskThresholdMin: 0.5
+    }
 
-    Behavior on color {
-      ColorAnimation {
-        duration: 120
+    Rectangle {
+      id: rightLobeSurface
+
+      x: Theme.shadowPad
+      y: Theme.shadowPad
+      width: Math.max(0, root.blobWidth - root.bellWidth - root.centerGap)
+      height: Theme.capsuleThickness + root.expand
+      radius: Theme.capsuleRadius
+      topLeftRadius: root.innerRadius
+      bottomLeftRadius: root.innerRadius
+      color: root.hovered ? Theme.capsuleHover : Theme.capsuleFill
+      antialiasing: true
+      visible: false
+
+      Behavior on color {
+        ColorAnimation {
+          duration: 120
+        }
+      }
+    }
+
+    PanelShadow {
+      shadowSource: rightLobeSurface
+      shadowOpacity: Theme.shadowOpacity * (1 - root.separation)
+    }
+
+    Item {
+      id: rightLobeMask
+
+      anchors.fill: parent
+      visible: false
+      layer.enabled: true
+
+      Rectangle {
+        x: 0
+        y: 0
+        width: parent.width
+        height: Theme.shadowPad
+        color: "white"
+      }
+
+      Rectangle {
+        x: 0
+        y: Theme.shadowPad + rightLobeSurface.height
+        width: parent.width
+        height: Theme.shadowPad
+        color: "white"
+      }
+
+      Rectangle {
+        x: Theme.shadowPad
+        y: Theme.shadowPad
+        width: parent.width - Theme.shadowPad
+        height: rightLobeSurface.height
+        color: "white"
       }
     }
   }

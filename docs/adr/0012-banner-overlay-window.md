@@ -24,7 +24,8 @@ The banner moves out of the bar window into a dedicated `bar/BannerWindow.qml`
 per screen, pinned to the **overlay** layer (`WlrLayershell.layer`). Overlay
 strictly renders above the top layer regardless of map order, so the banner —
 surface and content — now draws above every panel window. The window is
-full-width, top-anchored, `barThickness + bannerMaxExpand` tall, maps only
+full-width, top-anchored, `barThickness + shadowPad + bannerMaxExpand` tall
+(the `shadowPad` leaves room for the shadow below the expansion), maps only
 while a banner is up (`visible: laptop && Notifs.bannerVisible &&
 !Hypr.fullscreen(screenId)` — preserving ADR-0005's invisible-during-
 fullscreen behavior, since the bar used to be alpha-hidden there), and
@@ -85,8 +86,8 @@ unchanged except that `bannerMetrics` (the test seam) no longer reports
   at the bell's right edge and must be kept geometry-consistent through the
   `Panels.bannerBell` channel.
 - On eDP-1 both the bar window and the banner window keep constant
-  `bannerMaxExpand` headroom: the bar window because `bannerLobe` extends
-  with the expansion, the banner window because it maps per arrival at full
-  size.
+  `shadowPad + bannerMaxExpand` headroom: the bar window because `bannerLobe`
+  extends with the expansion, the banner window because it maps per arrival
+  at full size and its shadow needs the `shadowPad` below the expansion.
 - The bell widget keeps its original merged visuals (transparent fill,
   seal radii); only the docked app icon moved into the banner window.
