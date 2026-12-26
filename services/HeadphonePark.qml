@@ -7,8 +7,20 @@ Singleton {
   id: root
 
   property string trigger: ""
+  property string modeRequest: ""
   property bool headphonesConnected: false
   readonly property var headphones: ConnectedDevices.devices.find(device => RedmiHeadphones.matches(device)) || null
+
+  function setMode(key) {
+    root.modeRequest = key
+    if (root.headphones) {
+      RedmiHeadphones.run(root.headphones, key)
+    }
+  }
+
+  function toggleMode() {
+    root.setMode(root.modeRequest === "transparency" ? "anc" : "transparency")
+  }
 
   function park(trigger) {
     if (root.trigger !== "") {

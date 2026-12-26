@@ -126,6 +126,26 @@ return `armed`, the second invoke executes — kills are real),
 `test memPage <0|1>` sets the Memory card substat page (0 swap, 1 tmpfs;
 idempotent, mirrors the card's right-click; reopening resets to 0).
 
+## Media
+
+`test allState` dumps the Pause set, what the All toggle would still pause
+(`pausable`), the MPD state and every MPRIS player (dbusName, state, canPlay,
+canPause, recorded), plus the master fade: `fading` (a master or music fade in
+flight — the All toggle then does nothing), `volume` (master, 3 decimals),
+`pauseVolume` / `pauseSink` (the Pause volume) and `headphoneMode` (the last
+mode Pause all or Resume all asked for; a request only, since the sandbox has
+no Redmi headphones — the switch itself needs the real desktop). `shell
+mediaToggleAll` is the real action; with nothing to pause or resume it still
+flips `headphoneMode` (Transparency first); `shortcut mediaToggleAll` fires it
+through Hyprland, the path the media keys take. Pause all leaves the master
+volume at zero, so end a manual run with a Resume all. Reload persistence and
+restart recovery (`~/.local/state/quickshell/media.json`) have no smoke check
+(a reload sometimes logs the ClockState warning and trips the error check):
+pause something, `test reloadNow false` (or `sandbox restart`), re-arm, and
+read `pauseSet`, `pauseVolume` and `volume` back. A hard reload (`reloadNow
+true`) drops the Pause set but still gives the master volume back from
+`media.json`.
+
 ## Music
 
 `test musicState` dumps player+queue state; `test musicTab <0|1>` switches

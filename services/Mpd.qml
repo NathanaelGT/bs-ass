@@ -13,6 +13,8 @@ Singleton {
 
   property real pendingTagAt: 0
 
+  property real unannouncedAt: 0
+
   property string host: Quickshell.env("MPD_HOST") || "127.0.0.1"
   property int port: {
     const p = parseInt(Quickshell.env("MPD_PORT"))
@@ -598,6 +600,14 @@ Singleton {
       root.pendingTag = ""
       return
     }
+    if (root.unannouncedAt > 0) {
+      const quiet = Date.now() - root.unannouncedAt < 3000
+      root.unannouncedAt = 0
+      if (quiet) {
+        root.pendingTag = ""
+        return
+      }
+    }
     mergeTimer.restart()
   }
 
@@ -620,16 +630,19 @@ Singleton {
     }
   }
 
+  function pauseNow() {
+    root.send("pause 1")
+    root.syncPlayer()
+  }
+
   function fadeOutPause() {
     if (!root.streamAudio) {
-      root.send("pause 1")
-      root.syncPlayer()
+      root.pauseNow()
       return
     }
     const from = root.volume >= 0 ? root.volume : root.displayVolume
     if (from <= 0) {
-      root.send("pause 1")
-      root.syncPlayer()
+      root.pauseNow()
       return
     }
     root.restoreVolume = from
@@ -651,6 +664,12 @@ Singleton {
     } else {
       root.restoreVolume = -1
     }
+  }
+
+  function playUnannounced() {
+    root.unannouncedAt = Date.now()
+    root.send("play")
+    root.syncPlayer()
   }
 
   function startFade(from, to, done) {

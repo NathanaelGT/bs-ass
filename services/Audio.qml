@@ -29,6 +29,13 @@ Singleton {
   property string outputSetSig: ""
   property string inputSetSig: ""
 
+  readonly property bool fading: fadeTimer.running
+  property real fadeFrom: 0
+  property real fadeTo: 0
+  property real fadeStart: 0
+  readonly property int fadeDuration: 500
+  property var fadeDone: null
+
   readonly property var nodes: Pipewire.nodes ? Pipewire.nodes.values : []
 
   function refreshDefaults() {
@@ -288,6 +295,30 @@ Singleton {
     enforceKind("input", deviceNames("Audio/Source"))
   }
 
+  function fadeOut(done) {
+    if (!root.out || root.volume <= 0) {
+      done()
+      return
+    }
+    root.startFade(root.volume, 0, done)
+  }
+
+  function fadeIn(target, start) {
+    if (root.out && target > 0) {
+      root.startFade(0, target, null)
+    }
+    start()
+  }
+
+  function startFade(from, to, done) {
+    root.fadeFrom = from
+    root.fadeTo = to
+    root.fadeStart = Date.now()
+    root.fadeDone = done
+    root.out.volume = from
+    fadeTimer.restart()
+  }
+
   Timer {
     id: priorityDebounce
 
@@ -320,6 +351,31 @@ Singleton {
     interval: 300
     repeat: false
     onTriggered: root.refreshDefaults()
+  }
+
+  Timer {
+    id: fadeTimer
+
+    interval: 30
+    repeat: true
+    onTriggered: {
+      if (!root.out) {
+        fadeTimer.stop()
+        root.fadeDone = null
+        return
+      }
+      const t = Math.min(1, (Date.now() - root.fadeStart) / root.fadeDuration)
+      const e = t * t * (3 - 2 * t)
+      root.out.volume = root.fadeFrom + (root.fadeTo - root.fadeFrom) * e
+      if (t >= 1) {
+        fadeTimer.stop()
+        const done = root.fadeDone
+        root.fadeDone = null
+        if (done) {
+          done()
+        }
+      }
+    }
   }
 
   Connections {

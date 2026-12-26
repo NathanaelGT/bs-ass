@@ -126,6 +126,49 @@ The dashboard's mini-player for MPRIS players: one card for the active player,
 navigable between players. Distinct from the Music panel, which drives MPD
 only.
 
+## Media
+
+**All toggle**:
+The one action behind the media keys and the music Pill's middle-click: it
+runs Pause all while anything is playing that the Pause set does not already
+hold, otherwise Resume all while the set is non-empty. With nothing to pause
+or resume it toggles the headphone mode instead, from the mode it last asked
+for (Transparency first). A press while a fade is in flight, the master
+volume's or music's own, does nothing.
+_Avoid_: media toggle (that is one player's play/pause), pause/resume pair
+
+**Pause all**:
+The shell-wide pause: the master volume fades to zero over 500 ms, then every
+MPRIS player that was playing and can pause, plus MPD when it was playing, is
+paused at once — music never runs its own volume fade here. Each player it
+pauses joins the Pause set; already paused or stopped players are left alone
+and never recorded. The master volume stays at zero until Resume all, so audio
+outside these players is silent too, and the headphones switch to Transparency.
+_Avoid_: stop all, mute all, park (that is the headphones), hold (that is the
+Media hold)
+
+**Resume all**:
+The shell-wide resume: every member of the Pause set that is still present,
+paused and able to play starts, the master volume fades back from zero to the
+Pause volume, and the set is emptied. A member that
+switched tracks meanwhile resumes whatever it holds now. The headphones switch
+to ANC.
+
+**Pause volume**:
+The master volume Pause all faded from, kept while the master volume sits at
+zero. Resume all ramps back to it, even with nothing left to resume, unless the
+volume was changed meanwhile — then it leaves that alone. Survives reloads
+(PersistentProperties) and restarts (`media.json`: the next start gives it
+back to its sink if that is still at zero).
+_Avoid_: parked volume, saved volume, restore volume (that is the music
+player's own)
+
+**Pause set**:
+The players Pause all paused and Resume all restores. At most one exists,
+empty at rest, grown by every Pause all and emptied only by Resume all;
+survives reloads, not restarts.
+_Avoid_: paused list, park set
+
 ## Power
 
 **Power menu**:

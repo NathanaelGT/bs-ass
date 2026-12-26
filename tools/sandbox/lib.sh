@@ -76,6 +76,14 @@ device() {
   "$SANDBOX_DEPS/bin/python3" "/run/sandbox/mocks/device.py" "$@"
 }
 
+mpris() {
+  "$SANDBOX_DEPS/bin/python3" "/run/sandbox/mocks/mpris.py" "$@"
+}
+
+shortcut() {
+  hyprctl dispatch "hl.dsp.global(\"quickshell:$1\")" >/dev/null
+}
+
 monitor() {
   case $1 in
     unplug) hyprctl output remove "${2:-HDMI-A-1}" >/dev/null ;;

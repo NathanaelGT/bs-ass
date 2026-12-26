@@ -232,6 +232,10 @@ ShellRoot {
       }
     }
 
+    function mediaToggleAll(): void {
+      Media.toggleAll()
+    }
+
     function screenshotRegion(): void {
       Screenshot.region()
     }
@@ -335,6 +339,10 @@ ShellRoot {
       {
         name: "mediaPrevious",
         description: "Previous track"
+      },
+      {
+        name: "mediaToggleAll",
+        description: "Pause or resume all media"
       }
     ]
     delegate: Component {
@@ -1370,6 +1378,36 @@ ShellRoot {
 
     function explorerZoxideClose(): bool {
       return root.explorerCall(panel => panel.testZoxideClose()) === true
+    }
+
+    function allState(): string {
+      if (!TestDriver.active) {
+        return "{\"enabled\":false}"
+      }
+      const players = []
+      const list = Media.players
+      for (let i = 0; i < list.length; i++) {
+        players.push({
+          identity: list[i].identity,
+          dbusName: list[i].dbusName,
+          state: Media.playerState(list[i]),
+          canPlay: list[i].canPlay,
+          canPause: list[i].canPause,
+          recorded: Media.holds(list[i].dbusName)
+        })
+      }
+      return JSON.stringify({
+        enabled: true,
+        pauseSet: Media.pauseSet,
+        pausable: Media.pausable,
+        mpd: Mpd.connected ? Mpd.state : "disconnected",
+        fading: Media.fading,
+        volume: Math.round(Audio.volume * 1000) / 1000,
+        pauseVolume: Media.pauseVolume,
+        pauseSink: Media.pauseSink,
+        headphoneMode: HeadphonePark.modeRequest,
+        players: players
+      })
     }
 
     function musicState(): string {

@@ -102,7 +102,8 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
   Exceptions: the power menu's destructive rows ignore right-click (Lock right-clicks instantly);
   the bar clock's right-click toggles the alt-time display instead of opening the dashboard; the
   Explorer's rows take no right/middle-click action (spec:61); the bar Devices button takes no
-  right/middle-click action (no single quick action, no single backing service); a Devices
+  right/middle-click action (no single quick action, no single backing service); the music
+  Pill's middle-click is the All toggle (GLOSSARY.md), not a service restart; a Devices
   driver chip with an `editValue` right-clicks into an inline editor. Dragging files, links or
   images from another app onto the bar Devices button opens the panel; dropping on a phone card
   sends them.
@@ -124,6 +125,14 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
   `PersistentProperties` only survives reloads. Exception: notification history is
   `~/.local/state/quickshell/notifications.db`, SQLite driven through the `sqlite3` CLI
   (docs/adr/0004) — the one state file that is not JSON.
+- A `GlobalShortcut` fires its handler by name — `shellIpc[modelData.name]()` — so every
+  shortcut `name` must equal its `shell` IpcHandler function name. A mismatch throws
+  `TypeError: undefined is not a function` on press and nothing happens. Injected `XF86*`
+  keys never reach binds in the sandbox; check a shortcut there with `shortcut NAME`.
+- The All toggle fades through the master volume and leaves it at zero while paused
+  (GLOSSARY.md, Pause volume). Inside it music takes `Mpd.pauseNow()` / `playUnannounced()`,
+  never its own stream fade, so it pauses the moment the master volume is zero. With
+  nothing to pause or resume it still flips the headphone mode, Transparency then ANC.
 - Arrivals display as the Banner pinned to eDP-1 (docs/adr/0005, docs/adr/0012); its state
   machine lives in `services/Notifs.qml`.
 - PipeWire stream facts: `properties["pulse.corked"]` means paused, `object.serial` is the

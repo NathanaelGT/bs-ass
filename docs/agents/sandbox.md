@@ -61,6 +61,8 @@ not stop the commands inside; after a timeout, `stop` and `start` again. Screens
 | `mouse STEP...` | `move:X,Y` (3840x1080 layout), `click[:right]`, `down`, `up`, `scroll:N` (positive is down), `wait:MS`; a held button is released when the command ends |
 | `keys TEXT`, `keys -k Escape`, `keys -P F5 -s 1200 -p F5` | type, press, hold |
 | `device ...` | change a simulated device; without arguments it prints the list |
+| `mpris ...` | drive a mock MPRIS player (`set`, `status`, `calls`, `quit`, `start`); an unknown command prints the usage, a bare `mpris` starts a second server and hangs |
+| `shortcut NAME` | fire `quickshell:NAME` through Hyprland, the path a bound global shortcut takes without the key itself |
 | `monitor unplug`, `monitor plug` | remove or add `HDMI-A-1` |
 | `actions` | what `systemctl` and `hyprshutdown` were asked to do |
 | `until_true CMD` | wait up to 5 s for a command to succeed |
@@ -79,12 +81,16 @@ tools/sandbox/sandbox stop
 2. Bluetooth: `Test Headphones` (connected), `Test Keyboard`.
 3. Battery at 62 %, a phone named `Mock Phone`, logind.
 4. PipeWire and MPD are real, with two silent outputs, one microphone and three
-   generated tracks.
-5. The lock screen password is `test`.
-6. `systemctl` and `hyprshutdown` only write to a log.
-7. Caffeine is on, so the idle chain stays quiet. Turn it off with
+   generated tracks. The master volume is real too and starts at 1.0; set it
+   with `wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.4`.
+5. MPRIS: four mock players, all stopped at start — `mock1`, `mock2`, `radio`
+   (cannot pause) and `playerctld` (a stand-in for the playerctl proxy).
+   `mpris calls NAME` lists the calls a player got since its last `set`.
+6. The lock screen password is `test`.
+7. `systemctl` and `hyprshutdown` only write to a log.
+8. Caffeine is on, so the idle chain stays quiet. Turn it off with
    `shell setCaffeine false` to test it.
-8. Notification history starts empty.
+9. Notification history starts empty.
 
 ## What needs the real desktop
 
