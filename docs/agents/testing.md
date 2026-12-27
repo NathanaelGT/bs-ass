@@ -429,6 +429,34 @@ same flag the pill's right-click toggles (system zone with its own
 abbreviation vs WITA: +1 hour, labelled `WITA`). Verify with `test shotBar`;
 the flag is global across screens and resets on reload or restart.
 
+## Tray
+
+The sandbox registers three mock Tray items, left to right `Rich` (every row
+kind), `Simple` (two plain entries) and `Empty` (no entries, no Title, no
+ToolTip) — `docs/agents/sandbox.md`. `test trayItems` lists the non-passive
+items as `{index, id, title, hasMenu}`; the Tray sorts items by Id, hence
+the mock's rank prefixes (`1 Rich`). `test trayOpen <index> <screen>
+<anchorX>` opens an item's menu on that screen through `Panels.openTray`,
+the path the bar's right-click takes: the ipc requires all three arguments,
+`anchorX` is the icon centre's screen-local x, `-1` for no anchor; the same
+item on the same screen closes the menu, and an unknown index or an item
+without a menu returns false. `open_panel` cannot open the Tray. `test
+trayState <screen>` dumps the open menu — `item`
+(the Title, empty for `Empty`), `anchorX` and every rendered row's `depth`,
+`text`, `separator`, `enabled`, `buttonType` (`checkbox`, `radio`, `none`),
+`checkState`, `hasIcon`, `hasChildren`, `expanded`; rows load
+asynchronously, so wait before the first read. `test trayExpand <row>
+<screen>` toggles a submenu row and reports `expanded`; its children then
+follow at `depth + 1`. `test trayInvoke <row> <screen>` clicks a row: `done`
+for an entry (the menu closes and the mock logs `clicked`), `submenu`,
+`disabled` for a separator or a disabled entry, `no-panel` when closed.
+Expanding a submenu through `trayInvoke` logs `ReferenceError: root is not
+defined` at `panels/TrayMenu.qml:295` (the reveal step runs after the row
+rebuild destroyed its delegate) and trips `shell_errors`; `trayExpand` stays
+clean. `test trayRowRect <row> <screen>` returns a row's screen-absolute
+rect (`{}` for no such row) for `dotool`. None of these move the cursor or
+take focus; `tray` prints what the mock got.
+
 ## Notifications
 
 `test notifState` dumps dnd/idle/locked, tracked notifications (urgency,

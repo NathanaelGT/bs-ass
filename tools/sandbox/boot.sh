@@ -49,6 +49,7 @@ for template in bluez5 logind networkmanager upower; do
 done
 "$python" "$tool/mocks/phone.py" >"$SANDBOX/mock-phone.log" 2>&1 &
 "$python" "$tool/mocks/mpris.py" >"$SANDBOX/mock-mpris.log" 2>&1 &
+"$python" "$tool/mocks/tray.py" >"$SANDBOX/mock-tray.log" 2>&1 &
 
 pipewire >"$SANDBOX/audio.log" 2>&1 &
 wait_for test -S "$runtime/pipewire-0"

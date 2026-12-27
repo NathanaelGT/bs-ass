@@ -29,6 +29,7 @@ start_shell() {
   hyprctl dispatch "hl.dsp.exec_cmd(\"${line:-quickshell} >>$SANDBOX/shell.log 2>&1\")" >/dev/null
   TIMEOUT=15 until_true driver_ready || return 1
   until_true shell setCaffeine true
+  until_true shell setNoLock true
 }
 
 restart_shell() {
@@ -78,6 +79,10 @@ device() {
 
 mpris() {
   "$SANDBOX_DEPS/bin/python3" "/run/sandbox/mocks/mpris.py" "$@"
+}
+
+tray() {
+  cat "$SANDBOX/tray.log" 2>/dev/null
 }
 
 shortcut() {

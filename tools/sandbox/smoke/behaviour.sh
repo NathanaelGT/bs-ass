@@ -93,6 +93,7 @@ shell power
 sleep 0.8
 keys -P F5 -s 1200 -p F5
 check "held shutdown runs" until_true action_logged '^hyprshutdown .*poweroff'
+shell setNoLock false
 shell power
 sleep 0.8
 keys -P F3 -s 1200 -p F3
@@ -102,6 +103,7 @@ device sleep
 device wake
 q lockAttempt test >/dev/null
 check "unlocks after waking" until_true locked_is false
+shell setNoLock true
 
 mpc -q clear
 mpc -q add track-1.flac

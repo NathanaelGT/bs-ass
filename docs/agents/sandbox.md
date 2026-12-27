@@ -31,10 +31,10 @@ tools/sandbox/sandbox compare REF 'COMMANDS' | FILE
    fewer before trusting such a failure.
 2. It uses the working tree. After an edit, `restart` loads it (about 1 s).
    Simulated devices keep their state; `stop` and `start` reset them.
-3. `smoke` checks every panel on both screens, input, lock, popups, the power
-   menu and shell errors in about 30 s. Run it before finishing any change. On
-   failure it prints where it left the log and a screenshot of each failed
-   check.
+3. `smoke` checks every panel on both screens, the Tray menu, input, lock,
+   popups, the power menu and shell errors in about 30 s. Run it before
+   finishing any change. On failure it prints where it left the log and a
+   screenshot of each failed check.
 4. `compare` runs the same commands on `REF` and on the working tree, then
    compares the output, exit code and every screenshot. It prints where the
    results are; delete them afterwards. The clock can cause differences.
@@ -62,6 +62,7 @@ not stop the commands inside; after a timeout, `stop` and `start` again. Screens
 | `keys TEXT`, `keys -k Escape`, `keys -P F5 -s 1200 -p F5` | type, press, hold |
 | `device ...` | change a simulated device; without arguments it prints the list |
 | `mpris ...` | drive a mock MPRIS player (`set`, `status`, `calls`, `quit`, `start`); an unknown command prints the usage, a bare `mpris` starts a second server and hangs |
+| `tray` | every event the mock Tray items got so far, one per line: `<item> <id> opened\|closed\|clicked` from the menu, `<item> activate\|secondary-activate\|scroll` from the bar |
 | `shortcut NAME` | fire `quickshell:NAME` through Hyprland, the path a bound global shortcut takes without the key itself |
 | `monitor unplug`, `monitor plug` | remove or add `HDMI-A-1` |
 | `actions` | what `systemctl` and `hyprshutdown` were asked to do |
@@ -88,9 +89,24 @@ tools/sandbox/sandbox stop
    `mpris calls NAME` lists the calls a player got since its last `set`.
 6. The lock screen password is `test`.
 7. `systemctl` and `hyprshutdown` only write to a log.
-8. Caffeine is on, so the idle chain stays quiet. Turn it off with
-   `shell setCaffeine false` to test it.
+8. Caffeine and No-lock are on. Caffeine only skips Suspend and No-lock
+   only skips Lock: without No-lock an idle sandbox locked itself at the
+   330 s Lock stage and every panel open was silently refused. Dim and DPMS
+   still fire, so a session idle for five minutes renders black (panels
+   still open) until `shell wakeScreen`. Turn them off with
+   `shell setCaffeine false` and `shell setNoLock false` to test them.
 9. Notification history starts empty.
+10. Tray: three mock items, left to right `Rich` (every row kind: an entry
+    with an icon, a separator, a checked and an unchecked checkbox, a
+    two-member radio group, a disabled entry, and a submenu holding an icon
+    entry, a separator and a nested submenu, closed by a second icon entry),
+    `Simple` (two plain entries) and `Empty` (no entries, no Title, no
+    ToolTip). The Tray sorts items by Id, so the Ids carry a rank prefix
+    (`1 Rich`). The icons are embedded pixmaps, the items' and the entries'
+    alike: the sandbox has no full icon theme, so a named icon it lacks
+    renders as a missing-texture checker. The mock outlives a shell restart
+    and re-registers on its own. `open_panel` cannot open the Tray: use
+    `q trayOpen INDEX SCREEN ANCHORX` (`docs/agents/testing.md`).
 
 ## What needs the real desktop
 
