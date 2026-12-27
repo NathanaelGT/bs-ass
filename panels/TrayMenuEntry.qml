@@ -22,13 +22,15 @@ Item {
 
   signal expandToggled(var entry)
 
-  readonly property int rowH: Math.round(24 * Theme.scale)
+  readonly property int rowH: Theme.dropdownRowHeight
   readonly property int padX: Math.round(8 * Theme.scale)
   readonly property int indent: Math.round(14 * Theme.scale)
-  readonly property int slotW: Math.round(15 * Theme.scale)
+  readonly property int slotW: Math.round(16 * Theme.scale)
   readonly property int textGap: Math.round(8 * Theme.scale)
   readonly property int iconSize: Math.round(16 * Theme.scale)
   readonly property bool hasIcon: !root.separator && entry.icon !== ""
+  readonly property bool showIndicator: root.checkable && (root.checked || root.partial)
+  readonly property bool showIcon: root.hasIcon && !root.showIndicator
   readonly property string displayText: root.separator ? "" : String(entry.text).replace(/&(\S)/g, "$1")
 
   width: parent.width
@@ -78,78 +80,57 @@ Item {
   }
 
   Item {
-    id: checkSlot
+    id: leadingSlot
 
     x: root.padX + root.depth * root.indent
     anchors.verticalCenter: parent.verticalCenter
     width: root.slotW
     height: root.slotW
-    visible: root.checkable
+    visible: !root.separator
 
-    Rectangle {
+    Icon {
       anchors.centerIn: parent
-      visible: !root.partial
-      width: Math.round(12 * Theme.scale)
-      height: width
-      radius: root.entry.buttonType === QsMenuButtonType.RadioButton ? width / 2 : Math.round(4 * Theme.scale)
-      color: root.checked ? Theme.primary : "transparent"
-      border.width: 1
-      border.color: root.checked ? Theme.primary : Theme.surfaceHigher
-
-      Icon {
-        anchors.centerIn: parent
-        visible: root.checked && root.entry.buttonType === QsMenuButtonType.CheckBox
-        name: "check"
-        color: Theme.onAccent
-        font.pixelSize: Math.round(9 * Theme.scale)
-      }
-
-      Rectangle {
-        anchors.centerIn: parent
-        visible: root.checked && root.entry.buttonType === QsMenuButtonType.RadioButton
-        width: Math.round(4 * Theme.scale)
-        height: width
-        radius: width / 2
-        color: Theme.onAccent
-      }
-    }
-
-    Rectangle {
-      anchors.centerIn: parent
-      visible: root.partial
-      width: Math.round(12 * Theme.scale)
-      height: width
-      radius: Math.round(4 * Theme.scale)
+      visible: root.showIndicator && root.entry.buttonType === QsMenuButtonType.CheckBox && !root.partial
+      name: "check"
       color: Theme.primary
-
-      Icon {
-        anchors.centerIn: parent
-        name: "minus"
-        color: Theme.onAccent
-        font.pixelSize: Math.round(9 * Theme.scale)
-      }
+      font.pixelSize: Math.round(14 * Theme.scale)
     }
-  }
 
-  Image {
-    anchors.left: parent.left
-    anchors.leftMargin: root.padX + root.depth * root.indent + root.slotW + root.textGap
-    anchors.verticalCenter: parent.verticalCenter
-    visible: root.hasIcon
-    width: root.iconSize
-    height: root.iconSize
-    sourceSize: Qt.size(width, height)
-    source: root.entry.icon
-    onStatusChanged: {
-      if (status === Image.Error) {
-        source = Quickshell.iconPath("application-x-executable", "")
+    Icon {
+      anchors.centerIn: parent
+      visible: root.showIndicator && root.partial
+      name: "minus"
+      color: Theme.primary
+      font.pixelSize: Math.round(14 * Theme.scale)
+    }
+
+    Rectangle {
+      anchors.centerIn: parent
+      visible: root.showIndicator && root.entry.buttonType === QsMenuButtonType.RadioButton && !root.partial
+      width: Math.round(6 * Theme.scale)
+      height: width
+      radius: width / 2
+      color: Theme.primary
+    }
+
+    Image {
+      anchors.centerIn: parent
+      visible: root.showIcon
+      width: root.iconSize
+      height: root.iconSize
+      sourceSize: Qt.size(width, height)
+      source: root.entry.icon
+      onStatusChanged: {
+        if (status === Image.Error) {
+          source = Quickshell.iconPath("application-x-executable", "")
+        }
       }
     }
   }
 
   Text {
     anchors.left: parent.left
-    anchors.leftMargin: root.padX + root.depth * root.indent + root.slotW + root.textGap + (root.hasIcon ? root.iconSize + root.textGap : 0)
+    anchors.leftMargin: root.padX + root.depth * root.indent + root.slotW + root.textGap
     anchors.right: parent.right
     anchors.rightMargin: root.submenu ? Math.round(22 * Theme.scale) : root.padX
     anchors.verticalCenter: parent.verticalCenter
