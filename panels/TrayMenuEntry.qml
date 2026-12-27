@@ -113,18 +113,13 @@ Item {
       color: Theme.primary
     }
 
-    Image {
+    IconImage {
       anchors.centerIn: parent
       visible: root.showIcon
       width: root.iconSize
       height: root.iconSize
       sourceSize: Qt.size(width, height)
-      source: root.entry.icon
-      onStatusChanged: {
-        if (status === Image.Error) {
-          source = Quickshell.iconPath("application-x-executable", "")
-        }
-      }
+      iconSource: root.entry.icon
     }
   }
 

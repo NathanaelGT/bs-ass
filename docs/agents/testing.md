@@ -438,7 +438,11 @@ items as `{index, id, title, hasMenu}`; the Tray sorts items by Id, hence
 the mock's rank prefixes (`1 Rich`). The Tray menu is a Well panel poured
 from the opened item's section of the Tray; `test panelState tray` reports
 its stem (`stemEnabled`, `stemX`) and `test panelRect tray` matches
-`bluetooth`'s x and width. `test trayOpen <index> <screen>` opens an item's
+`bluetooth`'s x and width. `test panelState <name>` also reports `prewarmed`
+(the panel is prewarmed; present while closed too), `morphFrom`/`morphTo`
+(the two panels whose swap opened this panel, empty when no swap) and
+`morphing` (the panel is animating a morph in or owns one).
+`test trayOpen <index> <screen>` opens an item's
 menu on that screen through `Panels.openTray`, the path the bar's right-click
 takes: the ipc requires both arguments; the same item on the same screen
 closes the menu, and an unknown index or an item without a menu returns
@@ -454,10 +458,9 @@ read. `test trayExpand <row> <screen>` toggles a submenu row and reports
 <screen>` clicks a row: `done`
 for an entry (the menu closes and the mock logs `clicked`), `submenu`,
 `disabled` for a separator or a disabled entry, `no-panel` when closed.
-Expanding a submenu through `trayInvoke` logs `ReferenceError: root is not
-defined` at `panels/TrayMenu.qml:295` (the reveal step runs after the row
-rebuild destroyed its delegate) and trips `shell_errors`; `trayExpand` stays
-clean. `test trayRowRect <row> <screen>` returns a row's screen-absolute
+Expanding a submenu through `trayInvoke` takes the same path as
+`trayExpand` and reveals its children with no shell error.
+`test trayRowRect <row> <screen>` returns a row's screen-absolute
 rect (`{}` for no such row) for `dotool`. None of these move the cursor or
 take focus; `tray` prints what the mock got.
 

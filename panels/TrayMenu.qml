@@ -21,7 +21,6 @@ PanelBase {
   property var revealEntry: null
   property var rows: []
   property int rowsRevision: 0
-  property bool headerIconFailed: false
   property bool menuGraceDone: false
 
   function trayTitle(item) {
@@ -57,6 +56,15 @@ PanelBase {
     root.openKidOpener(entry)
     root.expandedEntries = root.expandedEntries.concat([entry])
     return true
+  }
+
+  function expandEntry(entry) {
+    if (!root.toggleExpanded(entry)) {
+      return
+    }
+    root.revealEntry = entry
+    Qt.callLater(() => root.revealExpandedRow(entry))
+    revealTimer.restart()
   }
 
   function collapse(entry) {
@@ -213,7 +221,6 @@ PanelBase {
 
   onEntriesChanged: root.rebuildRows()
   onExpandedEntriesChanged: root.rebuildRows()
-  onHeaderIconChanged: root.headerIconFailed = false
   onRowsRevisionChanged: root.rebuildRows()
   Component.onCompleted: root.rebuildRows()
 
@@ -302,18 +309,11 @@ PanelBase {
   PanelHeader {
     title: root.headerTitle
 
-    leading: Image {
+    leading: IconImage {
       width: Math.round(18 * Theme.scale)
       height: width
       sourceSize: Qt.size(width, height)
-      source: root.headerIconFailed ? Quickshell.iconPath("application-x-executable", "") : root.headerIcon
-      onStatusChanged: {
-        if (status === Image.Error) {
-          root.headerIconFailed = true
-        } else if (status === Image.Ready) {
-          root.headerIconFailed = false
-        }
-      }
+      iconSource: root.headerIcon
     }
   }
 
@@ -345,13 +345,7 @@ PanelBase {
         delegate: TrayMenuEntry {
           interactive: root.open
 
-          onExpandToggled: entry => {
-            if (root.toggleExpanded(entry)) {
-              root.revealEntry = entry
-              Qt.callLater(() => root.revealExpandedRow(entry))
-              revealTimer.restart()
-            }
-          }
+          onExpandToggled: entry => root.expandEntry(entry)
         }
       }
     }

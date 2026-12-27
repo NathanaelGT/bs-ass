@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Services.SystemTray
 import "../../theme"
 import "../../components"
@@ -23,15 +22,15 @@ BarButton {
     }
     const all = root.items
     for (let i = 0; i < all.length; i++) {
-      if (all[i].id === Panels.trayItem.id) {
+      if (all[i] === Panels.trayItem) {
         return i
       }
     }
     return -1
   }
   readonly property var stemLocal: root.sectionActive && root.openIndex >= 0 ? root.sectionRect(root.openIndex) : null
-  readonly property var drain: Panels.pillDrain(root.screen ? root.screen.name : "", "tray")
-  readonly property bool drainShown: root.stemLocal !== null && root.drain.level > 0
+  readonly property var trayDrain: Panels.pillDrain(root.screen ? root.screen.name : "", "tray")
+  readonly property bool drainShown: root.stemLocal !== null && root.trayDrain.level > 0
   readonly property bool touchesLeft: root.openIndex === 0
   readonly property bool touchesRight: root.openIndex === root.items.length - 1
 
@@ -73,82 +72,18 @@ BarButton {
     }
   }
 
-  function drainShade(position) {
-    const feather = Theme.panelDrainFeather
-    const alpha = Math.max(1 - root.drain.alpha, Math.min(1, (root.drain.level - position) / feather))
-    return Qt.rgba(Theme.panelWell.r, Theme.panelWell.g, Theme.panelWell.b, alpha)
-  }
-
-  function openMenu(item) {
-    Panels.openTray(item, root.screen.name)
-  }
-
-  Item {
-    id: sectionDrain
-
+  DrainFill {
     x: root.stemLocal ? root.stemLocal.x : 0
-    y: 0
     width: root.stemLocal ? root.stemLocal.width : 0
-    height: (Theme.barThickness + Theme.capsuleThickness) / 2 + 1
     visible: root.drainShown
-
-    Rectangle {
-      id: drainFill
-
-      readonly property real feather: Theme.panelDrainFeather
-      readonly property real level: root.drain.level
-      readonly property real edgePos: Math.max(0.001, Math.min(0.998, level - feather))
-      readonly property real levelPos: Math.max(edgePos + 0.001, Math.min(0.999, level))
-
-      width: parent.width
-      height: root.height
-      topLeftRadius: root.touchesLeft ? Theme.capsuleRadius : 0
-      topRightRadius: root.touchesRight ? Theme.capsuleRadius : 0
-      bottomLeftRadius: root.touchesLeft ? Theme.capsuleRadius * (1 - root.drain.square) : 0
-      bottomRightRadius: root.touchesRight ? Theme.capsuleRadius * (1 - root.drain.square) : 0
-      antialiasing: true
-      gradient: Gradient {
-        GradientStop {
-          position: 0
-          color: root.drainShade(0)
-        }
-        GradientStop {
-          position: drainFill.edgePos
-          color: root.drainShade(drainFill.edgePos)
-        }
-        GradientStop {
-          position: drainFill.levelPos
-          color: root.drainShade(drainFill.levelPos)
-        }
-        GradientStop {
-          position: 1
-          color: root.drainShade(1)
-        }
-      }
-    }
-
-    Item {
-      id: drainBlobClip
-
-      width: parent.width
-      height: parent.height
-      clip: true
-
-      Rectangle {
-        readonly property real capRadius: Math.min(Theme.capsuleRadius, root.height / 2)
-        readonly property real topRadius: Math.max(0, Math.min(capRadius, capRadius - y))
-
-        y: root.drain.level * root.height
-        width: parent.width
-        height: root.height
-        color: Qt.tint(Theme.panelWell, Qt.rgba(root.restColor.r, root.restColor.g, root.restColor.b, root.drain.alpha))
-        topLeftRadius: root.touchesLeft ? topRadius : 0
-        topRightRadius: root.touchesRight ? topRadius : 0
-        bottomLeftRadius: root.touchesLeft ? capRadius * (1 - root.drain.square) : 0
-        bottomRightRadius: root.touchesRight ? capRadius * (1 - root.drain.square) : 0
-        antialiasing: true
-      }
-    }
+    level: root.trayDrain.level
+    alpha: root.trayDrain.alpha
+    square: root.trayDrain.square
+    capsuleHeight: root.height
+    capsuleRadius: Theme.capsuleRadius
+    roundLeft: root.touchesLeft
+    roundRight: root.touchesRight
+    tintColor: root.restColor
   }
 
   Row {
@@ -184,17 +119,12 @@ BarButton {
             hovered: trayArea.containsMouse
           }
 
-          Image {
+          IconImage {
             id: trayIcon
 
             anchors.fill: parent
             sourceSize: Qt.size(width, height)
-            source: trayItem.modelData.icon
-            onStatusChanged: {
-              if (status === Image.Error) {
-                source = Quickshell.iconPath("application-x-executable", "")
-              }
-            }
+            iconSource: trayItem.modelData.icon
           }
 
           MouseArea {
@@ -208,14 +138,14 @@ BarButton {
             onClicked: event => {
               if (event.button === Qt.RightButton) {
                 if (trayItem.modelData.hasMenu) {
-                  root.openMenu(trayItem.modelData)
+                  Panels.openTray(trayItem.modelData, root.screen.name)
                 } else {
                   trayItem.modelData.activate()
                 }
               } else if (event.button === Qt.MiddleButton) {
                 trayItem.modelData.secondaryActivate()
               } else if (trayItem.modelData.onlyMenu && trayItem.modelData.hasMenu) {
-                root.openMenu(trayItem.modelData)
+                Panels.openTray(trayItem.modelData, root.screen.name)
               } else {
                 trayItem.modelData.activate()
               }

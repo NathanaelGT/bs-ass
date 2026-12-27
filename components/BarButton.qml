@@ -67,67 +67,16 @@ Rectangle {
     }
   }
 
-  Rectangle {
-    id: drainFill
-
-    readonly property real feather: Theme.panelDrainFeather
-    readonly property real level: root.activeMix
-    readonly property real edgePos: Math.max(0.001, Math.min(0.998, level - feather))
-    readonly property real levelPos: Math.max(edgePos + 0.001, Math.min(0.999, level))
-
-    function shade(position) {
-      const alpha = Math.max(1 - root.drainAlpha, Math.min(1, (level - position) / feather))
-      return Qt.rgba(root.activeFill.r, root.activeFill.g, root.activeFill.b, root.activeFill.a * alpha)
-    }
-
+  DrainFill {
     visible: root.activeDrain && root.activeMix > 0
     width: root.width
-    height: root.height
-    topLeftRadius: root.radius
-    topRightRadius: root.radius
-    bottomLeftRadius: root.bottomLeftRadius
-    bottomRightRadius: root.bottomLeftRadius
-    antialiasing: true
-    gradient: Gradient {
-      GradientStop {
-        position: 0
-        color: drainFill.shade(0)
-      }
-      GradientStop {
-        position: drainFill.edgePos
-        color: drainFill.shade(drainFill.edgePos)
-      }
-      GradientStop {
-        position: drainFill.levelPos
-        color: drainFill.shade(drainFill.levelPos)
-      }
-      GradientStop {
-        position: 1
-        color: drainFill.shade(1)
-      }
-    }
-  }
-
-  Item {
-    visible: root.activeDrain && root.activeMix > 0
-    width: root.width
-    height: (Theme.barThickness + Theme.capsuleThickness) / 2 + 1
-    clip: true
-
-    Rectangle {
-      readonly property real capRadius: Math.min(root.radius, root.height / 2)
-      readonly property real topRadius: Math.max(0, Math.min(capRadius, capRadius - y))
-
-      y: root.activeMix * root.height
-      width: root.width
-      height: root.height
-      color: Qt.tint(root.activeFill, Qt.rgba(root.restColor.r, root.restColor.g, root.restColor.b, root.drainAlpha))
-      topLeftRadius: topRadius
-      topRightRadius: topRadius
-      bottomLeftRadius: capRadius * (1 - root.drainSquare)
-      bottomRightRadius: bottomLeftRadius
-      antialiasing: true
-    }
+    level: root.activeMix
+    alpha: root.drainAlpha
+    square: root.drainSquare
+    capsuleHeight: root.height
+    capsuleRadius: root.radius
+    fillColor: root.activeFill
+    tintColor: root.restColor
   }
 
   HoverHandler {
