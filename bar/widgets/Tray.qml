@@ -10,6 +10,8 @@ BarButton {
 
   property var screen
 
+  panelKey: "tray"
+
   readonly property var items: {
     const all = SystemTray.items
     const result = []
@@ -91,6 +93,7 @@ BarButton {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            onPressed: root.requestPrewarm()
             onClicked: event => {
               if (event.button === Qt.RightButton) {
                 if (trayItem.modelData.hasMenu) {

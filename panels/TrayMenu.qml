@@ -203,18 +203,16 @@ PanelBase {
   onRowsRevisionChanged: root.rebuildRows()
   Component.onCompleted: root.rebuildRows()
 
+  onOpenChanged: if (root.open) {
+    if (Panels.trayItem !== root.loadedItem) {
+      root.resetMenu()
+    }
+    opener.menu = Panels.trayItem ? Panels.trayItem.menu : null
+    root.loadedItem = Panels.trayItem
+  }
+
   Connections {
     target: root
-
-    function onOpenChanged() {
-      if (root.open) {
-        if (Panels.trayItem !== root.loadedItem) {
-          root.resetMenu()
-        }
-        opener.menu = Panels.trayItem ? Panels.trayItem.menu : null
-        root.loadedItem = Panels.trayItem
-      }
-    }
 
     function onShownChanged() {
       if (!root.shown) {

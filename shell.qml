@@ -1075,7 +1075,8 @@ ShellRoot {
         return JSON.stringify({
           enabled: true,
           open: false,
-          screen: ""
+          screen: "",
+          prewarmed: Panels.prewarmOn(name)
         })
       }
       return JSON.stringify({
@@ -1086,7 +1087,11 @@ ShellRoot {
         stemX: panel.stemX,
         stemProgress: panel.stemProgress,
         cardX: panel.cardX,
-        cardWidth: panel.cardWidth
+        cardWidth: panel.cardWidth,
+        prewarmed: Panels.prewarmOn(name),
+        morphFrom: Panels.morphState.from,
+        morphTo: Panels.morphState.to,
+        morphing: panel.morphingIn || panel.morphOwning
       })
     }
 

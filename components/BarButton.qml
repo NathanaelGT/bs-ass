@@ -45,6 +45,12 @@ Rectangle {
     return notch.take(delta)
   }
 
+  function requestPrewarm() {
+    if (root.panelKey.length > 0) {
+      Panels.prewarm(root.panelKey)
+    }
+  }
+
   NotchAccumulator {
     id: notch
   }
@@ -138,9 +144,7 @@ Rectangle {
     id: prewarmDwell
 
     interval: 120
-    onTriggered: if (root.panelKey.length > 0) {
-      Panels.prewarm(root.panelKey)
-    }
+    onTriggered: root.requestPrewarm()
   }
 
   MouseArea {
@@ -150,8 +154,8 @@ Rectangle {
     cursorShape: Qt.PointingHandCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     onPressed: e => {
-      if (e.button === Qt.LeftButton && root.panelKey.length > 0) {
-        Panels.prewarm(root.panelKey)
+      if (e.button === Qt.LeftButton) {
+        root.requestPrewarm()
       }
     }
     onClicked: e => e.button === Qt.LeftButton ? root.clicked() : e.button === Qt.RightButton ? root.rightClicked() : root.middleClicked()

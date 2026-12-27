@@ -43,7 +43,7 @@ Singleton {
   property var morphTo: null
   property real morphT: 0
   property bool morphReleased: false
-  readonly property var morphExcluded: ["tray", "window-switcher"]
+  readonly property var morphExcluded: ["window-switcher"]
   property var hosts: ({})
 
   function isClosing(screen) {
@@ -240,7 +240,7 @@ Singleton {
     if (LockState.sessionLocked) {
       return
     }
-    if (name.length === 0 || name === "tray") {
+    if (name.length === 0) {
       return
     }
     if (prewarmPanel !== name) {
