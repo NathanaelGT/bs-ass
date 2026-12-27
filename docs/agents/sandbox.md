@@ -106,7 +106,7 @@ tools/sandbox/sandbox stop
     alike: the sandbox has no full icon theme, so a named icon it lacks
     renders as a missing-texture checker. The mock outlives a shell restart
     and re-registers on its own. `open_panel` cannot open the Tray: use
-    `q trayOpen INDEX SCREEN ANCHORX` (`docs/agents/testing.md`).
+    `q trayOpen INDEX SCREEN` (`docs/agents/testing.md`).
 
 ## What needs the real desktop
 

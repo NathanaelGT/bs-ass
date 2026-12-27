@@ -67,7 +67,14 @@ PanelWindow {
       network: statusPill(networkWidget),
       bluetooth: statusPill(bluetoothWidget),
       volume: statusPill(volumeWidget),
-      battery: statusPill(batteryWidget)
+      battery: statusPill(batteryWidget),
+      tray: trayWidget.stemLocal ? {
+        x: statusRow.x + trayWidget.x + trayWidget.stemLocal.x,
+        y: statusRow.y + trayWidget.y + trayWidget.stemLocal.y,
+        width: trayWidget.stemLocal.width,
+        height: trayWidget.stemLocal.height,
+        color: trayWidget.restColor
+      } : null
     })
   readonly property int statusRight: Math.round(statusRow.x + statusRow.width)
   readonly property var bellDefaults: ({
@@ -357,6 +364,8 @@ PanelWindow {
         spacing: Math.round(4 * Theme.scale)
 
         Tray {
+          id: trayWidget
+
           screen: root.screen
         }
         Devices {

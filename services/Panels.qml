@@ -32,7 +32,7 @@ Singleton {
   signal barReadyStateChanged(string screen, bool ready)
   property var closingScreens: ({})
   property var trayItem: null
-  property int trayAnchorX: -1
+  property string trayScreen: ""
   property int cycleCount: 0
   property var morphState: ({
       from: "",
@@ -277,14 +277,19 @@ Singleton {
     }
   }
 
-  function openTray(item, anchorX, screen) {
+  function openTray(item, screen) {
     if (openOn("tray", screen) && trayItem === item) {
       close()
       return
     }
     trayItem = item
-    trayAnchorX = anchorX
+    trayScreen = screen
     open("tray", screen)
+  }
+
+  function clearTray() {
+    trayItem = null
+    trayScreen = ""
   }
 
   function openOn(name, screen) {

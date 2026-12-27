@@ -2655,7 +2655,7 @@ ShellRoot {
       })
     }
 
-    function trayOpen(index: int, screen: string, anchorX: int): bool {
+    function trayOpen(index: int, screen: string): bool {
       if (!TestDriver.active) {
         return false
       }
@@ -2671,7 +2671,7 @@ ShellRoot {
       if (!item || !item.hasMenu) {
         return false
       }
-      Panels.openTray(item, anchorX === undefined ? -1 : anchorX, screen ? screen : "eDP-1")
+      Panels.openTray(item, screen ? screen : "eDP-1")
       return true
     }
 

@@ -435,16 +435,17 @@ The sandbox registers three mock Tray items, left to right `Rich` (every row
 kind), `Simple` (two plain entries) and `Empty` (no entries, no Title, no
 ToolTip) — `docs/agents/sandbox.md`. `test trayItems` lists the non-passive
 items as `{index, id, title, hasMenu}`; the Tray sorts items by Id, hence
-the mock's rank prefixes (`1 Rich`). `test trayOpen <index> <screen>
-<anchorX>` opens an item's menu on that screen through `Panels.openTray`,
-the path the bar's right-click takes: the ipc requires all three arguments,
-`anchorX` is the icon centre's screen-local x, `-1` for no anchor; the same
-item on the same screen closes the menu, and an unknown index or an item
-without a menu returns false. `open_panel` cannot open the Tray. `test
-trayState <screen>` dumps the open menu — `item`
-(the Title, empty for `Empty`), `anchorX` and every rendered row's `depth`,
-`text`, `separator`, `enabled`, `buttonType` (`checkbox`, `radio`, `none`),
-`checkState`, `hasIcon`, `hasChildren`, `expanded`; rows load
+the mock's rank prefixes (`1 Rich`). The Tray menu is a Well panel poured
+from the opened item's section of the Tray; `test panelState tray` reports
+its stem (`stemEnabled`, `stemX`) and `test panelRect tray` matches
+`bluetooth`'s x and width. `test trayOpen <index> <screen>` opens an item's
+menu on that screen through `Panels.openTray`, the path the bar's right-click
+takes: the ipc requires both arguments; the same item on the same screen
+closes the menu, and an unknown index or an item without a menu returns
+false. `open_panel` cannot open the Tray. `test trayState <screen>` dumps the
+open menu — `item` (the Title, empty for `Empty`) and every rendered row's
+`depth`, `text`, `separator`, `enabled`, `buttonType` (`checkbox`, `radio`,
+`none`), `checkState`, `hasIcon`, `hasChildren`, `expanded`; rows load
 asynchronously, so wait before the first read. `test trayExpand <row>
 <screen>` toggles a submenu row and reports `expanded`; its children then
 follow at `depth + 1`. `test trayInvoke <row> <screen>` clicks a row: `done`

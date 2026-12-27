@@ -8,8 +8,7 @@ PanelBase {
 
   panelName: "tray"
   align: "right"
-  cardWidth: Math.round(240 * Theme.scale)
-  contentOuterPad: Math.max(Math.round(6 * Theme.scale), Theme.scrollThumbStrip)
+  pillWell: true
   animateCardHeight: true
 
   readonly property var entries: opener.children ? opener.children.values : []
@@ -19,16 +18,6 @@ PanelBase {
   property var revealEntry: null
   property var rows: []
   property int rowsRevision: 0
-
-  horizontalOffset: {
-    if (Panels.trayAnchorX < 0) {
-      return 0
-    }
-    const pad = Math.round(4 * Theme.scale)
-    const base = width - cardWidth - edge
-    const desired = Math.round(Panels.trayAnchorX - cardWidth / 2)
-    return Math.max(pad - base, Math.min(desired - base, width - cardWidth - pad - base))
-  }
 
   function isExpanded(entry) {
     return root.expandedEntries.indexOf(entry) >= 0
@@ -163,7 +152,6 @@ PanelBase {
     return {
       open: root.open,
       item: Panels.trayItem ? Panels.trayItem.title : "",
-      anchorX: Panels.trayAnchorX,
       rows: rows
     }
   }
@@ -218,6 +206,7 @@ PanelBase {
       if (!root.shown) {
         opener.menu = null
         root.resetMenu()
+        Panels.clearTray()
       }
     }
   }
@@ -241,7 +230,7 @@ PanelBase {
     function onMenuChanged() {
       if (root.open && !opener.menu) {
         Panels.close()
-        Panels.trayItem = null
+        Panels.clearTray()
       }
     }
   }

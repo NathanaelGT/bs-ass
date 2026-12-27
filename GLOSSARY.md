@@ -72,6 +72,17 @@ the compositor alpha-hides top-layer surfaces (the bar), so the bar gap would
 be blank and attached menus on the top layer would be invisible.
 _Avoid_: fullscreen mode, top mode
 
+**Capsule**:
+One of the bar's right-hand standalone widgets — the Tray, Devices, Network,
+Bluetooth, Volume and Battery buttons — a rounded icon widget its panel pours
+out of. Unlike a Pill it never merges.
+_Avoid_: pill (the bell, clock and music), button, status icon
+
+**Well**:
+The darker bordered card inside a panel, joined to the Capsule or Pill the
+panel pours from and holding the panel's content.
+_Avoid_: inner card, container, panel body
+
 ## Music
 
 **Music panel**:
@@ -436,3 +447,23 @@ The per-model support that gives a Device extra info or actions beyond the
 common name, type, icon and battery — e.g. the REDMI headphones' ambient
 sound mode. A Device with no Driver shows only the common fields.
 _Avoid_: plugin, integration, handler
+
+## Tray
+
+**Tray**:
+The first Capsule: one icon per Tray item, hairline-separated into sections.
+It shows every Tray item not marked passive and nothing of its own.
+_Avoid_: system tray (the protocol's name), notification area
+
+**Tray item**:
+One app's registered status icon with what the app attaches to it: click
+actions and, for most apps, a Tray menu. Items come and go with the apps that
+own them; the shell has none of its own.
+_Avoid_: tray icon (only what the Tray shows), status notifier item (protocol name)
+
+**Tray menu**:
+The menu attached to the Tray, showing one Tray item's own menu — the actions,
+toggles, submenus and separators the app provides — and pouring from that
+item's own section of the Tray. It renders what the app sends and invokes it
+on the app's behalf; one item's menu is open at a time.
+_Avoid_: tray panel, context menu (the right-click menu inside other panels)

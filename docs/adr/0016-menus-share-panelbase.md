@@ -14,7 +14,11 @@ timing), and each drift is a separate bug.
 
 All ten menus are built on `panels/PanelBase.qml` (card + Flickable + wheel
 scroll + slide). Its knobs: `attached` (concave vs floating rounded, and
-hides the bar when a floating one opens), `vertical`/`topMargin`,
+hides the bar when a floating one opens), `pillWell` (a Well panel: the card
+is a bordered `Theme.panelWell` inner card poured from the capsule/pill rect
+the bar publishes in `Panels.pillRects`; `stemEnabled`, `stemPill`, the drain
+state and the concave/liquid shapes follow from it, and switching between two
+Well panels on a screen morphs the neck between them), `vertical`/`topMargin`,
 `cardWidth`/`maxCardHeight`, `concave` (an attached card without the concave
 top flares: square top corners flush with the bar; the Explorer turns it off on
 HDMI-A-1, where it is exactly the bar's width and the bar squares its bottom

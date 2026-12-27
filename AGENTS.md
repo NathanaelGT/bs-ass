@@ -108,7 +108,10 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
   images from another app onto the bar Devices button opens the panel; dropping on a phone card
   sends them.
 - All menus are built on `panels/PanelBase.qml` — knobs and the MouseArea.onWheel constraint:
-  docs/adr/0016.
+  docs/adr/0016. `pillWell: true` makes a menu a Well panel poured from the bar rect in
+  `Panels.pillRects`, with the neck morphing between two Well panels. The Tray menu is one of
+  them, in the morph set with every other status panel; only the window switcher is excluded
+  (`Panels.morphExcluded`).
 - `Behavior` animation properties (`duration`, `easing.type`) freeze after the Behavior's first
   trigger in this Quickshell build: `duration: root.merged ? 140 : 450` inside a Behavior runs
   with whichever branch the FIRST trigger evaluated, forever. Drive
