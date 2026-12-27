@@ -6,13 +6,23 @@ Item {
 
   property string title: ""
   default property alias actions: actionsRow.data
+  property alias leading: leadingRow.data
 
   implicitHeight: Math.round(30 * Theme.scale)
   height: implicitHeight
   width: parent ? parent.width : implicitWidth
 
-  Text {
+  Row {
+    id: leadingRow
+
     anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    spacing: Math.round(8 * Theme.scale)
+  }
+
+  Text {
+    anchors.left: leadingRow.right
+    anchors.leftMargin: leadingRow.children.length > 0 ? Math.round(8 * Theme.scale) : 0
     anchors.right: actionsRow.left
     anchors.rightMargin: Math.round(8 * Theme.scale)
     anchors.verticalCenter: parent.verticalCenter

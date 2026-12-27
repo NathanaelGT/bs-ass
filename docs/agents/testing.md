@@ -443,12 +443,15 @@ menu on that screen through `Panels.openTray`, the path the bar's right-click
 takes: the ipc requires both arguments; the same item on the same screen
 closes the menu, and an unknown index or an item without a menu returns
 false. `open_panel` cannot open the Tray. `test trayState <screen>` dumps the
-open menu — `item` (the Title, empty for `Empty`) and every rendered row's
-`depth`, `text`, `separator`, `enabled`, `buttonType` (`checkbox`, `radio`,
-`none`), `checkState`, `hasIcon`, `hasChildren`, `expanded`; rows load
-asynchronously, so wait before the first read. `test trayExpand <row>
-<screen>` toggles a submenu row and reports `expanded`; its children then
-follow at `depth + 1`. `test trayInvoke <row> <screen>` clicks a row: `done`
+open menu — `item` (the Title, empty for `Empty`), `title` (the header title:
+Title, else ToolTip title, else Id), `placeholder` (the "No menu actions"
+card is shown, only after the 300 ms empty grace following an open or an item
+swap) and every rendered row's `depth`, `text`, `separator`, `enabled`,
+`buttonType` (`checkbox`, `radio`, `none`), `checkState`, `hasIcon`,
+`hasChildren`, `expanded`; rows load asynchronously, so wait before the first
+read. `test trayExpand <row> <screen>` toggles a submenu row and reports
+`expanded`; its children then follow at `depth + 1`. `test trayInvoke <row>
+<screen>` clicks a row: `done`
 for an entry (the menu closes and the mock logs `clicked`), `submenu`,
 `disabled` for a separator or a disabled entry, `no-panel` when closed.
 Expanding a submenu through `trayInvoke` logs `ReferenceError: root is not

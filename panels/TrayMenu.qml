@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import "../theme"
+import "../components"
 import "../services"
 
 PanelBase {
@@ -12,12 +13,34 @@ PanelBase {
   animateCardHeight: true
 
   readonly property var entries: opener.children ? opener.children.values : []
+  readonly property string headerIcon: Panels.trayItem ? Panels.trayItem.icon : ""
+  readonly property string headerTitle: root.trayTitle(Panels.trayItem)
   property var expandedEntries: []
   property var kidOpeners: []
   property var loadedItem: null
   property var revealEntry: null
   property var rows: []
   property int rowsRevision: 0
+  property bool headerIconFailed: false
+  property bool menuGraceDone: false
+
+  function trayTitle(item) {
+    if (!item) {
+      return ""
+    }
+    if (item.title && item.title.length > 0) {
+      return item.title
+    }
+    if (item.tooltipTitle && item.tooltipTitle.length > 0) {
+      return item.tooltipTitle
+    }
+    return item.id || ""
+  }
+
+  function restartMenuGrace() {
+    root.menuGraceDone = false
+    menuGraceTimer.restart()
+  }
 
   function isExpanded(entry) {
     return root.expandedEntries.indexOf(entry) >= 0
@@ -152,6 +175,8 @@ PanelBase {
     return {
       open: root.open,
       item: Panels.trayItem ? Panels.trayItem.title : "",
+      title: root.headerTitle,
+      placeholder: placeholderCard.displayed,
       rows: rows
     }
   }
@@ -188,15 +213,22 @@ PanelBase {
 
   onEntriesChanged: root.rebuildRows()
   onExpandedEntriesChanged: root.rebuildRows()
+  onHeaderIconChanged: root.headerIconFailed = false
   onRowsRevisionChanged: root.rebuildRows()
   Component.onCompleted: root.rebuildRows()
 
-  onOpenChanged: if (root.open) {
-    if (Panels.trayItem !== root.loadedItem) {
-      root.resetMenu()
+  onOpenChanged: {
+    if (root.open) {
+      if (Panels.trayItem !== root.loadedItem) {
+        root.resetMenu()
+      }
+      opener.menu = Panels.trayItem ? Panels.trayItem.menu : null
+      root.loadedItem = Panels.trayItem
+      root.restartMenuGrace()
+    } else {
+      root.menuGraceDone = false
+      menuGraceTimer.stop()
     }
-    opener.menu = Panels.trayItem ? Panels.trayItem.menu : null
-    root.loadedItem = Panels.trayItem
   }
 
   Connections {
@@ -221,6 +253,7 @@ PanelBase {
       opener.menu = Panels.trayItem ? Panels.trayItem.menu : null
       root.loadedItem = Panels.trayItem
       root.resetMenu()
+      root.restartMenuGrace()
     }
   }
 
@@ -259,7 +292,42 @@ PanelBase {
     }
   }
 
+  Timer {
+    id: menuGraceTimer
+
+    interval: 300
+    onTriggered: root.menuGraceDone = true
+  }
+
+  PanelHeader {
+    title: root.headerTitle
+
+    leading: Image {
+      width: Math.round(18 * Theme.scale)
+      height: width
+      sourceSize: Qt.size(width, height)
+      source: root.headerIconFailed ? Quickshell.iconPath("application-x-executable", "") : root.headerIcon
+      onStatusChanged: {
+        if (status === Image.Error) {
+          root.headerIconFailed = true
+        } else if (status === Image.Ready) {
+          root.headerIconFailed = false
+        }
+      }
+    }
+  }
+
+  PlaceholderCard {
+    id: placeholderCard
+
+    shown: root.open && root.menuGraceDone && root.entries.length === 0
+    icon: "list"
+    text: "No menu actions"
+    animateHeight: root.geometrySettled
+  }
+
   Item {
+    visible: root.rows.length > 0
     width: parent.width
     implicitHeight: menuColumn.implicitHeight
 
