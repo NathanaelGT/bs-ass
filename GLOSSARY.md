@@ -38,8 +38,9 @@ The bar clock's right-click display mode: WITA — one hour ahead, labelled
 it changes what the clock shows, never the system timezone.
 
 **Auto-hide bar**:
-The bar's hidden-until-hover visibility mode: hidden until the cursor nears
-the top edge of its screen. HDMI-A-1 runs this mode; contrast the pinned bar.
+The bar's hidden-until-hover visibility mode: hidden until the cursor touches
+the top edge above the bar's body; the side margins and concave corners never
+trigger it. HDMI-A-1 runs this mode; contrast the pinned bar.
 _Avoid_: hidden bar, collapsed bar
 
 **Pinned bar**:

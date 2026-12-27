@@ -156,9 +156,9 @@ PanelWindow {
   readonly property bool maskFull: shown || visual.y > root.hiddenY + 0.5
 
   mask: Region {
-    x: root.maskFull ? root.edgeMargin : 0
+    x: root.edgeMargin
     y: 0
-    width: root.maskFull ? root.barWidth : screen.width
+    width: root.barWidth
     height: root.maskFull ? Theme.barThickness : Math.round(4 * Theme.scale)
   }
 
