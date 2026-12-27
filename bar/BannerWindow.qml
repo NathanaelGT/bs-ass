@@ -20,7 +20,6 @@ PanelWindow {
   implicitHeight: Theme.barThickness + Theme.shadowPad + Theme.bannerMaxExpand
 
   readonly property string screenId: modelData ? modelData.name : ""
-  readonly property bool laptop: screenId === "eDP-1"
   readonly property var metrics: Panels.bannerMetricsFor(screenId)
   readonly property real bellRestX: metrics ? metrics.bellRestX : 0
 
@@ -28,7 +27,7 @@ PanelWindow {
   exclusiveZone: 0
   aboveWindows: true
   WlrLayershell.layer: WlrLayer.Overlay
-  visible: laptop && Notifs.bannerVisible && !Hypr.fullscreen(screenId)
+  visible: Notifs.bannerScreen === screenId && Notifs.bannerVisible && !Hypr.fullscreen(screenId)
 
   Banner {
     id: banner

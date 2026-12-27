@@ -2824,6 +2824,8 @@ ShellRoot {
       const base = {
         enabled: true,
         present: Notifs.bannerVisible,
+        pending: Notifs.bannerPending,
+        screen: Notifs.bannerScreen,
         phase: Notifs.bannerPhase,
         count: Notifs.bannerCount,
         more: Notifs.bannerMore,
@@ -2838,7 +2840,7 @@ ShellRoot {
         hover: Notifs.bannerHover,
         unread: NotifStore.unreadCount
       }
-      const panel = TestDriver.panel("banner", "eDP-1")
+      const panel = TestDriver.panel("banner", Notifs.bannerScreen.length > 0 ? Notifs.bannerScreen : "eDP-1")
       if (panel) {
         base.metrics = panel.testMetrics()
       }
@@ -2862,7 +2864,8 @@ ShellRoot {
       if (!TestDriver.active) {
         return "{\"enabled\":false}"
       }
-      const rect = TestDriver.panelRect("banner", "eDP-1")
+      const screen = Notifs.bannerScreen.length > 0 ? Notifs.bannerScreen : "eDP-1"
+      const rect = TestDriver.panelRect("banner", screen)
       if (!rect) {
         return JSON.stringify({
           enabled: true,
@@ -2872,6 +2875,7 @@ ShellRoot {
       const shot = TestDriver.runShot(rect)
       shot.enabled = true
       shot.found = true
+      shot.screen = screen
       return JSON.stringify(shot)
     }
 
@@ -2907,7 +2911,7 @@ ShellRoot {
       if (!TestDriver.active) {
         return false
       }
-      const panel = TestDriver.panel("banner", "eDP-1")
+      const panel = TestDriver.panel("banner", Notifs.bannerScreen.length > 0 ? Notifs.bannerScreen : "eDP-1")
       if (!panel || !panel.open) {
         return false
       }

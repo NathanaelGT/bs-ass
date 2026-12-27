@@ -231,7 +231,9 @@ anchors the blob's left edge and wears the Selected notification's app
 icon while merged; the clock hides, freeing its slot for the notification.
 It renders in its own overlay-layer window (`bar/BannerWindow.qml`) so it
 always draws above open panel windows; the bell pill stays in the bar
-window beneath it. eDP-1 only.
+window beneath it. eDP-1 is the primary screen; when its workspace is
+fullscreen, the Banner falls back to another non-fullscreen screen, sliding
+an auto-hidden bar down first and merging there with the same animation.
 _Avoid_: toast (retired top-right stack), notification OSD — OSD is the
 volume/brightness surface
 

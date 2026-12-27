@@ -3,7 +3,7 @@
 ## Status
 
 accepted; supersedes the bar-window headroom and input-mask rules of
-ADR-0005's Consequences.
+ADR-0005's Consequences; amended by ADR-0026 (fullscreen fallback screen).
 
 ## Context
 

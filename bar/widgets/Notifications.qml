@@ -34,7 +34,7 @@ BarButton {
 
   readonly property int arrivals: Notifs.arrivals
 
-  readonly property bool bannerScreen: root.screen && root.screen.name === "eDP-1"
+  readonly property bool bannerScreen: root.screen && root.screen.name === Notifs.bannerScreen
 
   readonly property string glyphName: bell.name
 

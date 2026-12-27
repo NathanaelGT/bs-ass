@@ -434,9 +434,12 @@ the flag is global across screens and resets on reload or restart.
 `test notifState` dumps dnd/idle/locked, tracked notifications (urgency,
 sticky, ticking remaining ms, hoverPause) and store state (unread, lastSeen,
 loaded history count, exhausted); `test bannerState` dumps the banner
-(present, app/summary/body/urgency/actions, hasImage, ticking banner
-remaining ms, suppressed) — the eDP-1 clock/bell pill morph is driven by the
-same arrival. Senders drive the live paths through an external D-Bus sender:
+(present, pending, screen, app/summary/body/urgency/actions, hasImage,
+ticking banner remaining ms, suppressed) — the active screen's clock/bell
+pill morph is driven by the same arrival. When eDP-1 is fullscreen the
+banner targets another connected non-fullscreen screen (focused first),
+waits for that screen's hidden bar to slide down (`pending:true` while it
+does), and `bannerShot`/`bannerInvoke` follow that target screen. Senders drive the live paths through an external D-Bus sender:
 `env -u LD_LIBRARY_PATH notify-send -u critical …` (sticky, red border),
 `-h string:sound-name:bell` (chime override), transient/resident via
 `-h boolean:transient:true` / `-h boolean:resident:true`.

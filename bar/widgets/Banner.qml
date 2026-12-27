@@ -24,7 +24,7 @@ Item {
   readonly property real innerRadius: Theme.capsuleRadius * root.separation
 
   readonly property string screenId: screen.name
-  readonly property bool open: screen.name === "eDP-1" && Notifs.bannerVisible
+  readonly property bool open: screen.name === Notifs.bannerScreen && Notifs.bannerVisible
   readonly property bool detailOpen: Notifs.bannerPhase === "expanded"
   readonly property bool critical: Notifs.bannerCritical
   readonly property real restWidth: clockWidth + centerGap + bellWidth
@@ -55,7 +55,7 @@ Item {
 
   width: blobWidth
   height: Theme.barThickness + Theme.bannerMaxExpand
-  visible: screen.name === "eDP-1"
+  visible: screen.name === Notifs.bannerScreen
 
   function snapshot(record) {
     return {

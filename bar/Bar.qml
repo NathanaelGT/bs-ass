@@ -17,9 +17,11 @@ PanelWindow {
     left: true
     right: true
   }
-  implicitHeight: Theme.barThickness + Theme.shadowPad + (laptop ? Theme.bannerMaxExpand : 0)
+  implicitHeight: Theme.barThickness + Theme.shadowPad + Theme.bannerMaxExpand
 
   readonly property bool laptop: screen.name === "eDP-1"
+  readonly property bool bannerActive: Notifs.bannerScreen === screen.name && Notifs.bannerVisible
+  readonly property bool bannerHost: Notifs.bannerScreen === screen.name && (Notifs.bannerVisible || Notifs.bannerPending)
   readonly property int edgeMargin: laptop ? 0 : Theme.barMargin
   readonly property int cornerRadius: laptop ? 0 : Theme.barRadius
   readonly property bool reserveSpace: laptop
@@ -37,7 +39,7 @@ PanelWindow {
   readonly property real clockRestX: Math.round((screen.width - clockWidget.fullWidth) / 2)
   readonly property real bellRestX: clockRestX - centerGap - notifWidget.width
   readonly property real musicRestX: clockRestX + clockWidget.fullWidth + centerGap
-  readonly property bool musicMerged: musicWidget.showingTitle && !(root.laptop && Notifs.bannerVisible)
+  readonly property bool musicMerged: musicWidget.showingTitle && !root.bannerActive
   readonly property int clusterWidth: (musicWidget.visible ? centerGap + musicWidget.iconOnlyWidth : 0) + clockWidget.fullWidth + centerGap + notifWidget.width
   readonly property int clusterRight: Math.round(bellRestX + clusterWidth)
   readonly property var bannerMetrics: ({
@@ -74,8 +76,10 @@ PanelWindow {
       expand: 0,
       lobeOpacity: 0
     })
-  readonly property var bellInfo: root.laptop && Notifs.bannerVisible && Panels.bannerBellFor(screen.name) || root.bellDefaults
+  readonly property var bellInfo: root.bannerActive && Panels.bannerBellFor(screen.name) || root.bellDefaults
+  readonly property bool bannerSettled: root.shown && Math.abs(visual.y) < 0.5
 
+  onBannerSettledChanged: Panels.setBarReady(screen.name, bannerSettled)
   onClusterWidthChanged: Panels.setClusterWidth(screen.name, clusterWidth)
   onClusterRightChanged: Panels.setClusterRight(screen.name, clusterRight)
   onBannerMetricsChanged: Panels.setBannerMetrics(screen.name, bannerMetrics)
@@ -102,6 +106,7 @@ PanelWindow {
     Panels.setBannerMetrics(screen.name, bannerMetrics)
     Panels.setPillRects(screen.name, pillRects)
     Panels.setStatusRight(screen.name, statusRight)
+    Panels.setBarReady(screen.name, bannerSettled)
     TestDriver.registerBar(screen.name, root)
   }
 
@@ -152,7 +157,7 @@ PanelWindow {
   readonly property bool floatingPanel: Panels.panel === "window-switcher"
   readonly property bool menuOpen: Panels.panel !== "" && !floatingPanel && Panels.screenName === screen.name && !Hypr.fullscreen(screen.name) || (Polkit.active && Polkit.pinScreen === screen.name && !Hypr.fullscreen(screen.name))
   readonly property bool tilelessShown: autoHide && Hypr.tileless(screen.name) && !Hypr.fullscreen(screen.name)
-  readonly property bool shown: !autoHide || revealed || dragReveal.containsDrag || menuOpen || (Panels.isClosing(screen.name) && !Hypr.fullscreen(screen.name)) || notifWidget.merging || tilelessShown
+  readonly property bool shown: !autoHide || revealed || dragReveal.containsDrag || menuOpen || (Panels.isClosing(screen.name) && !Hypr.fullscreen(screen.name)) || notifWidget.merging || tilelessShown || root.bannerHost
   readonly property bool maskFull: shown || visual.y > root.hiddenY + 0.5
 
   mask: Region {
@@ -200,7 +205,7 @@ PanelWindow {
     id: visual
     x: 0
     width: screen.width
-    height: Theme.barThickness + Theme.shadowPad + (root.laptop && Notifs.bannerVisible ? Theme.bannerMaxExpand : 0)
+    height: Theme.barThickness + Theme.shadowPad + (root.bannerActive ? Theme.bannerMaxExpand : 0)
     y: root.shown ? 0 : root.hiddenY
     layer.enabled: true
     layer.samples: 4
@@ -279,7 +284,7 @@ PanelWindow {
         width: notifWidget.width + root.centerGap * (1 - root.bellInfo.separation) + Theme.shadowPad * 2
         height: Theme.capsuleThickness + Math.max(0, root.bellInfo.expand) + Theme.shadowPad * 2
         opacity: root.bellInfo.lobeOpacity
-        visible: root.laptop && Notifs.bannerVisible && opacity > 0
+        visible: root.bannerActive && opacity > 0
         z: -1
 
         Rectangle {
@@ -321,7 +326,7 @@ PanelWindow {
         x: root.clockRestX
         anchors.verticalCenter: parent.verticalCenter
         screen: root.screen
-        merged: root.laptop && (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
+        merged: root.bannerActive && (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
       }
 
       Music {
@@ -340,7 +345,7 @@ PanelWindow {
         x: root.bellRestX
         anchors.verticalCenter: parent.verticalCenter
         screen: root.screen
-        merged: root.laptop && (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
+        merged: root.bannerActive && (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
       }
 
       Row {

@@ -5,7 +5,8 @@
 accepted; the single travel-pill geometry and latest-only display are
 superseded by ADR-0006, and the bar-window rules (constant headroom, banner
 input region, banner inside the bar window) are superseded by ADR-0012.
-eDP-1 pinning, suppression and the above-windows rule still hold.
+eDP-1 pinning, suppression and the above-windows rule still hold, except
+eDP-1 pinning is amended by ADR-0026 (fullscreen fallback to another screen).
 
 ## Context
 

@@ -34,7 +34,7 @@ BarButton {
     target: Notifs
 
     function onBannerPhaseChanged() {
-      if (root.screen.name !== "eDP-1") {
+      if (root.screen.name !== Notifs.bannerScreen) {
         return
       }
       if (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded") {

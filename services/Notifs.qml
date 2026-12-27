@@ -21,6 +21,8 @@ Singleton {
   property int arrivals: 0
 
   property string bannerPhase: "hidden"
+  property string bannerScreen: ""
+  property bool bannerPending: false
   property var bannerSelected: null
   property var bannerLatest: null
   property real bannerRemaining: 0
@@ -187,12 +189,59 @@ Singleton {
     }
   }
 
+  function pickBannerScreen() {
+    const screens = Quickshell.screens
+    let hasLaptop = false
+    for (let i = 0; i < screens.length; i++) {
+      if (screens[i].name === "eDP-1") {
+        hasLaptop = true
+      }
+    }
+    if (hasLaptop && !Hypr.fullscreen("eDP-1")) {
+      return "eDP-1"
+    }
+    let fallback = ""
+    for (let i = 0; i < screens.length; i++) {
+      const name = screens[i].name
+      if (name === "eDP-1" || Hypr.fullscreen(name)) {
+        continue
+      }
+      if (name === Hypr.focusedScreenName) {
+        return name
+      }
+      if (fallback === "") {
+        fallback = name
+      }
+    }
+    return fallback
+  }
+
+  function screenConnected(name) {
+    const screens = Quickshell.screens
+    for (let i = 0; i < screens.length; i++) {
+      if (screens[i].name === name) {
+        return true
+      }
+    }
+    return false
+  }
+
+  function bannerScreenWaiting() {
+    if (root.bannerScreen === "" || root.bannerScreen === "eDP-1") {
+      return false
+    }
+    if (!root.screenConnected(root.bannerScreen)) {
+      return false
+    }
+    return !Panels.barReadyFor(root.bannerScreen)
+  }
+
   function panelIsNotifications() {
-    return Panels.panel === "notifications" && Panels.screenName === "eDP-1"
+    return Panels.panel === "notifications" && Panels.screenName === root.bannerScreen
   }
 
   function bannerSuppressed() {
-    if (Panels.panel === "" || Panels.screenName !== "eDP-1") {
+    if (Panels.panel === "" || Panels.screenName !== root.bannerScreen || root.bannerScreen === "") {
       return false
     }
     return root.sidePanels.indexOf(Panels.panel) === -1
@@ -202,7 +251,9 @@ Singleton {
     if (root.bannerHover) {
       root.setBannerHover(false)
     }
+    root.bannerPending = false
     root.bannerPhase = "hidden"
+    root.bannerScreen = ""
     root.bannerSelected = null
     root.bannerRemaining = 0
     root.bannerCompactRemaining = 0
@@ -212,9 +263,20 @@ Singleton {
   }
 
   function startBanner() {
-    if (root.locked || root.bannerSuppressed() || root.bannerGroup.length === 0) {
+    if (root.locked || root.bannerGroup.length === 0) {
       return
     }
+    if (!root.bannerVisible && !root.bannerPending) {
+      root.bannerScreen = root.pickBannerScreen()
+    }
+    if (root.bannerSuppressed()) {
+      return
+    }
+    if (root.bannerScreenWaiting()) {
+      root.bannerPending = true
+      return
+    }
+    root.bannerPending = false
     root.bannerAcknowledged = false
     root.bannerDeferred = false
     root.bannerReplayPending = false
@@ -230,11 +292,21 @@ Singleton {
     }
   }
 
+  function handleBarReady(screen, ready) {
+    if (!root.bannerPending || screen !== root.bannerScreen || !ready) {
+      return
+    }
+    root.startBanner()
+  }
+
   function presentArrival(record) {
     if (root.locked) {
       return
     }
     root.bannerLatest = record
+    if (!root.bannerVisible && !root.bannerPending) {
+      root.bannerScreen = root.pickBannerScreen()
+    }
     if (root.bannerSuppressed()) {
       if (root.panelIsNotifications()) {
         root.bannerAcknowledged = true
@@ -291,7 +363,7 @@ Singleton {
     root.bannerAcknowledged = true
     root.bannerDeferred = false
     root.bannerReplayPending = false
-    if (root.bannerPhase !== "hidden") {
+    if (root.bannerPhase !== "hidden" || root.bannerPending) {
       root.stopBanner()
     }
   }
@@ -350,7 +422,9 @@ Singleton {
   function reconcileBanner() {
     const group = root.bannerGroup
     if (group.length === 0) {
-      if (root.bannerPhase !== "hidden") {
+      if (root.bannerPending) {
+        root.stopBanner()
+      } else if (root.bannerPhase !== "hidden") {
         root.startRetreat()
       }
       root.bannerDeferred = false
@@ -373,12 +447,12 @@ Singleton {
         root.bannerAcknowledged = true
         root.bannerDeferred = false
         root.bannerReplayPending = false
-        if (root.bannerPhase !== "hidden") {
+        if (root.bannerPhase !== "hidden" || root.bannerPending) {
           root.stopBanner()
         }
         return
       }
-      if (root.bannerPhase !== "hidden") {
+      if (root.bannerPhase !== "hidden" || root.bannerPending) {
         root.bannerAcknowledged = false
         root.bannerDeferred = true
         root.bannerReplayPending = false
@@ -404,7 +478,7 @@ Singleton {
   }
 
   function handlePanelClosed(screen) {
-    if (screen !== "eDP-1") {
+    if (root.bannerScreen === "" || screen !== root.bannerScreen) {
       return
     }
     root.handlePanels()
@@ -830,6 +904,10 @@ Singleton {
 
     function onCloseCleared(name, screen) {
       root.handlePanelClosed(screen)
+    }
+
+    function onBarReadyStateChanged(screen, ready) {
+      root.handleBarReady(screen, ready)
     }
   }
 

@@ -28,6 +28,8 @@ Singleton {
   property real animSlowdown: 1
   property var bannerMetrics: ({})
   property var bannerBell: ({})
+  property var barReady: ({})
+  signal barReadyStateChanged(string screen, bool ready)
   property var closingScreens: ({})
   property var trayItem: null
   property int trayAnchorX: -1
@@ -165,6 +167,18 @@ Singleton {
 
   function bannerBellFor(screen) {
     return bannerBell[screen] || null
+  }
+
+  function setBarReady(screen, ready) {
+    if ((barReady[screen] === true) === (ready === true)) {
+      return
+    }
+    barReady = setMapValue(barReady, screen, ready === true)
+    barReadyStateChanged(screen, ready === true)
+  }
+
+  function barReadyFor(screen) {
+    return barReady[screen] === true
   }
 
   function toggle(name, screen) {

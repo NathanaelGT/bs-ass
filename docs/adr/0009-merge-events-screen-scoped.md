@@ -4,9 +4,9 @@ Pill merges (Banner over clock, music title over clock) are broadcast from
 singletons (`Notifs.bannerPhase`, `Mpd.song`), so without care every screen's
 bar reacts and HDMI-A-1 shows a half-morph: the cheap visuals fire but the
 geometry that actually combines the pills stays eDP-1-pinned. Decided: every
-merge belongs to exactly one screen. Notification merges stay eDP-1 (the
-Banner's ADR-0005 pinning); other screens get only a bell wiggle with a live
-badge. Music merges are tagged at the call site — bar-pill right-click and
+merge belongs to exactly one screen. Notification merges stay eDP-1 except when eDP-1 is fullscreen and the
+Banner falls back to another screen (ADR-0026); other screens get only a
+bell wiggle with a live badge. Music merges are tagged at the call site — bar-pill right-click and
 music-panel actions record their screen on the Mpd command — and merge on the
 tagged screen; automatic track advance and every external trigger (other MPD
 clients, future MPRIS) merge on eDP-1 only, so the work monitor never gets an
