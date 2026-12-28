@@ -443,10 +443,10 @@ its stem (`stemEnabled`, `stemX`) and `test panelRect tray` matches
 (the two panels whose swap opened this panel, empty when no swap) and
 `morphing` (the panel is animating a morph in or owns one).
 `test trayOpen <index> <screen>` opens an item's
-menu on that screen through `Panels.openTray`, the path the bar's right-click
+menu on that screen through `Panels.openTray`, the path the bar's left-click
 takes: the ipc requires both arguments; the same item on the same screen
 closes the menu, and an unknown index or an item without a menu returns
-false. `test trayActivate <index>` runs the bar's left-click path —
+false. `test trayActivate <index>` runs the bar's right-click path —
 resolving the item's owning process tree, focusing its window when one
 exists, else activating it — and returns true when the index exists.
 `open_panel` cannot open the Tray. `test trayState <screen>` dumps the

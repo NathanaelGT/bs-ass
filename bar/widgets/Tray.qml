@@ -155,7 +155,7 @@ BarButton {
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             onPressed: root.requestPrewarm()
             onClicked: event => {
-              if (event.button === Qt.RightButton) {
+              if (event.button === Qt.LeftButton) {
                 if (trayItem.modelData.hasMenu) {
                   Panels.openTray(trayItem.modelData, root.screen.name)
                 } else {

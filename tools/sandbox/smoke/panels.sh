@@ -27,5 +27,5 @@ q trayOpen 0 eDP-1 >/dev/null
 check "Tray menu morphs from volume" until_true tray_morphs_from volume
 close_panel
 q trayActivate 0 >/dev/null
-check "Tray left click activates without window" until_true tray_activated
+check "Tray right click activates without window" until_true tray_activated
 check "launcher closed" panel_closed launcher
