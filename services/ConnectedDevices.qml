@@ -114,7 +114,7 @@ Singleton {
     if (battery.level !== "") {
       return battery.level === "Low" || battery.level === "Critical"
     }
-    return battery.pct <= 20
+    return battery.pct <= 25
   }
 
   function find(key) {
