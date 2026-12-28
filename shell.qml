@@ -2632,22 +2632,31 @@ ShellRoot {
       })
     }
 
-    function trayItems(): string {
-      if (!TestDriver.active) {
-        return "{\"enabled\":false}"
-      }
+    function trayActiveItems() {
       const all = SystemTray.items
       const values = all ? all.values : []
       const items = []
       for (let i = 0; i < values.length; i++) {
         if (values[i].status !== Status.Passive) {
-          items.push({
-            index: items.length,
-            id: values[i].id,
-            title: values[i].title,
-            hasMenu: values[i].hasMenu
-          })
+          items.push(values[i])
         }
+      }
+      return items
+    }
+
+    function trayItems(): string {
+      if (!TestDriver.active) {
+        return "{\"enabled\":false}"
+      }
+      const values = trayActiveItems()
+      const items = []
+      for (let i = 0; i < values.length; i++) {
+        items.push({
+          index: i,
+          id: values[i].id,
+          title: values[i].title,
+          hasMenu: values[i].hasMenu
+        })
       }
       return JSON.stringify({
         enabled: true,
@@ -2659,19 +2668,23 @@ ShellRoot {
       if (!TestDriver.active) {
         return false
       }
-      const all = SystemTray.items
-      const values = all ? all.values : []
-      const items = []
-      for (let i = 0; i < values.length; i++) {
-        if (values[i].status !== Status.Passive) {
-          items.push(values[i])
-        }
-      }
-      const item = items[index]
+      const item = trayActiveItems()[index]
       if (!item || !item.hasMenu) {
         return false
       }
       Panels.openTray(item, screen ? screen : "eDP-1")
+      return true
+    }
+
+    function trayActivate(index: int): bool {
+      if (!TestDriver.active) {
+        return false
+      }
+      const item = trayActiveItems()[index]
+      if (!item) {
+        return false
+      }
+      TrayActions.activate(item)
       return true
     }
 

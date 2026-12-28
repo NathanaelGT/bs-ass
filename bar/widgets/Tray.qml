@@ -163,10 +163,8 @@ BarButton {
                 }
               } else if (event.button === Qt.MiddleButton) {
                 trayItem.modelData.secondaryActivate()
-              } else if (trayItem.modelData.onlyMenu && trayItem.modelData.hasMenu) {
-                Panels.openTray(trayItem.modelData, root.screen.name)
               } else {
-                trayItem.modelData.activate()
+                TrayActions.activate(trayItem.modelData)
               }
             }
             onWheel: event => trayItem.modelData.scroll(event.angleDelta.y, false)

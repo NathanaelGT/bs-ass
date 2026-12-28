@@ -213,8 +213,40 @@ Singleton {
     return Hyprland.monitorFor(screen)
   }
 
+  function windowForPids(pids) {
+    if (!pids || pids.length === 0) {
+      return null
+    }
+    let clients = []
+    try {
+      clients = JSON.parse(clientsText)
+    } catch (e) {
+      return null
+    }
+    let best = null
+    for (let i = 0; i < clients.length; i++) {
+      const client = clients[i]
+      if (!client || pids.indexOf(client.pid) < 0) {
+        continue
+      }
+      if (best === null || (client.focusHistoryID >= 0 && (best.focusHistoryID < 0 || client.focusHistoryID < best.focusHistoryID))) {
+        best = client
+      }
+    }
+    return best
+  }
+
+  function focusWindowForPids(pids) {
+    const client = root.windowForPids(pids)
+    if (!client) {
+      return false
+    }
+    root.focusToplevel(String(client.address).replace(/^0x/, ""))
+    return true
+  }
+
   function focusToplevel(address) {
-    Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.focus({ window = \"address:0x" + address + "\" })"])
+    Hyprland.dispatch("hl.dsp.focus({ window = \"address:0x" + address + "\" })")
   }
 
   function focusWorkspace(id) {

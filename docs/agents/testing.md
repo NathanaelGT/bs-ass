@@ -446,7 +446,10 @@ its stem (`stemEnabled`, `stemX`) and `test panelRect tray` matches
 menu on that screen through `Panels.openTray`, the path the bar's right-click
 takes: the ipc requires both arguments; the same item on the same screen
 closes the menu, and an unknown index or an item without a menu returns
-false. `open_panel` cannot open the Tray. `test trayState <screen>` dumps the
+false. `test trayActivate <index>` runs the bar's left-click path —
+resolving the item's owning process tree, focusing its window when one
+exists, else activating it — and returns true when the index exists.
+`open_panel` cannot open the Tray. `test trayState <screen>` dumps the
 open menu — `item` (the Title, empty for `Empty`), `title` (the header title:
 Title, else ToolTip title, else Id), `placeholder` (the "No menu actions"
 card is shown, only after the 300 ms empty grace following an open or an item
