@@ -37,15 +37,27 @@ BarButton {
     font.pixelSize: Theme.iconSizeLarge
   }
 
-  Rectangle {
-    visible: ConnectedDevices.lowBattery
+  Row {
     anchors.right: parent.right
     anchors.rightMargin: Math.round(6 * Theme.scale)
     anchors.top: parent.top
     anchors.topMargin: Math.round(5 * Theme.scale)
-    width: Math.round(7 * Theme.scale)
-    height: width
-    radius: width / 2
-    color: Theme.red
+    spacing: Math.round(3 * Theme.scale)
+
+    Rectangle {
+      visible: ConnectedDevices.highBattery
+      width: Math.round(7 * Theme.scale)
+      height: width
+      radius: width / 2
+      color: Theme.green
+    }
+
+    Rectangle {
+      visible: ConnectedDevices.lowBattery
+      width: Math.round(7 * Theme.scale)
+      height: width
+      radius: width / 2
+      color: Theme.red
+    }
   }
 }

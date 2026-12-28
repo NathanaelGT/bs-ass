@@ -64,6 +64,7 @@ Singleton {
   readonly property var phones: root.scanned.filter(record => record.extra.phoneId).map(record => root.makeDevice(record.key, record.rawName, record.type, record.battery, record.extra)).sort((a, b) => a.phoneId.localeCompare(b.phoneId))
 
   readonly property bool lowBattery: root.devices.some(d => root.isLow(d.battery))
+  readonly property bool highBattery: root.devices.some(d => root.isHigh(d.battery))
 
   function makeDevice(key, rawName, type, battery, extra) {
     const alias = root.aliases[key]
@@ -115,6 +116,10 @@ Singleton {
       return battery.level === "Low" || battery.level === "Critical"
     }
     return battery.pct <= 25
+  }
+
+  function isHigh(battery) {
+    return !!battery && battery.charging && battery.pct >= 75
   }
 
   function find(key) {
