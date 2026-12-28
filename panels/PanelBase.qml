@@ -58,6 +58,18 @@ Item {
   readonly property real morphFadeEnd: 0.7
   readonly property bool cardDeployed: open && (slideUnlocked || morphingIn || morphOwning) || morphingOut
   readonly property bool growMode: attached && stemEnabled && contentBorderColor.a > 0
+  readonly property bool trayStemSwitching: root.panelName === "tray" && Panels.traySwitching && root.stemEnabled && root.stemPill !== null && root.cardDeployed
+  readonly property real trayStemNeck: {
+    if (!root.trayStemSwitching) {
+      return 1
+    }
+    const t = Panels.traySwitchT
+    const close = Panels.traySwitchClose
+    if (t < close) {
+      return 1 - root.smoothstep(t / close)
+    }
+    return root.easeOut((t - close) / (1 - close))
+  }
   property real growT: 0
   readonly property real growTarget: growMode && cardDeployed ? 1 : 0
   readonly property bool growAnimates: !morphingIn && !morphingOut && !morphOwning && !morphedAway
@@ -85,10 +97,10 @@ Item {
   readonly property string morphPeer: Panels.morphState.screen !== screenId || panelName === "" ? "" : Panels.morphState.from === panelName ? Panels.morphState.to : Panels.morphState.to === panelName ? Panels.morphState.from : ""
   readonly property bool wellMorph: growMode && stemPill !== null && (morphingOut || morphingIn || morphOwning) && morphPeer !== "" && Panels.pillRect(screenId, morphPeer) !== null
   readonly property real neckCover: stemPill ? clamp01((Math.min(stemPill.x + stemPill.width, morphX + morphW - contentOuterPad) - Math.max(stemPill.x, morphX + contentOuterPad)) / stemPill.width) : 0
-  readonly property real neck: !wellMorph ? (growMode && cardDeployed ? 1 : 0) : neckCover * (morphingOut ? neckFrom * (1 - smoothstep(Panels.morphT / neckCloseSpan)) : neckFrom + (1 - neckFrom) * easeOut((Panels.morphT - neckOpenStart) / (1 - neckOpenStart)))
+  readonly property real neck: root.trayStemSwitching ? root.trayStemNeck : (!wellMorph ? (growMode && cardDeployed ? 1 : 0) : neckCover * (morphingOut ? neckFrom * (1 - smoothstep(Panels.morphT / neckCloseSpan)) : neckFrom + (1 - neckFrom) * easeOut((Panels.morphT - neckOpenStart) / (1 - neckOpenStart))))
   readonly property real neckZ: clamp01(neck / neckZip)
-  readonly property bool morphWellDrawn: wellMorph && !topDocked && (morphOwning || morphingOut && !Panels.morphReleased)
-  readonly property var pillDrainState: growMode && panelName !== "" && stemPill ? (wellMorph ? ({
+  readonly property bool morphWellDrawn: (wellMorph || trayStemSwitching) && !topDocked && (morphOwning || morphingOut && !Panels.morphReleased || trayStemSwitching)
+  readonly property var pillDrainState: growMode && panelName !== "" && stemPill ? (wellMorph || trayStemSwitching ? ({
         level: 0.001,
         alpha: 1 - neck,
         square: neckZ,
@@ -129,8 +141,8 @@ Item {
       height: cardHeight,
       concave: attached && concave
     })
-  readonly property var morphFromRect: Panels.morphFrom || cardRect
-  readonly property var morphToRect: Panels.morphTo || morphFromRect
+  readonly property var morphFromRect: root.trayStemSwitching ? root.cardRect : (Panels.morphFrom || root.cardRect)
+  readonly property var morphToRect: root.trayStemSwitching ? root.cardRect : (Panels.morphTo || root.morphFromRect)
   readonly property real morphEase: 1 - Math.pow(1 - Panels.morphT, 3)
   readonly property real morphX: growActive ? growX + growInsetX : lerp(morphFromRect.x, morphToRect.x, morphEase)
   readonly property real morphY: growActive ? cardRect.y : lerp(morphFromRect.y, morphToRect.y, morphEase)
@@ -1690,7 +1702,7 @@ Item {
 
     readonly property bool clipped: root.liquidBottom < root.dockY + Theme.panelWellBorderWidth
 
-    visible: root.growMode && !root.wellMorph && root.stemPill !== null && root.liquidTop > root.stemPill.y && !root.topDocked
+    visible: root.growMode && !root.wellMorph && !root.trayStemSwitching && root.stemPill !== null && root.liquidTop > root.stemPill.y && !root.topDocked
     width: root.width
     height: clipped ? Math.max(1, root.liquidBottom) : root.height
     layer.enabled: clipped
@@ -1740,7 +1752,7 @@ Item {
 
     readonly property real slabTop: root.stemPill ? Math.max(root.liquidTop - root.liquidFeather, root.stemPill.y + root.stemPill.height) : 0
 
-    visible: root.growMode && !root.wellMorph && root.stemPill !== null && root.liquidAlpha > 0 && root.liquidTop > root.stemPill.y && height > 0 && !root.topDocked
+    visible: root.growMode && !root.wellMorph && !root.trayStemSwitching && root.stemPill !== null && root.liquidAlpha > 0 && root.liquidTop > root.stemPill.y && height > 0 && !root.topDocked
     x: root.stemPill ? root.stemPill.x : 0
     y: slabTop
     width: root.stemPill ? root.stemPill.width : 0
@@ -1852,7 +1864,7 @@ Item {
   Shape {
     id: neckShape
 
-    visible: root.wellMorph && root.neck > 0.001 && !root.topDocked
+    visible: (root.wellMorph || root.trayStemSwitching) && root.neck > 0.001 && !root.topDocked
     opacity: root.smoothstep(root.neck / 0.35)
     width: root.width
     height: root.height

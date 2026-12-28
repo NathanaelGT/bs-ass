@@ -16,23 +16,25 @@ BarButton {
   readonly property int hairlineInset: Math.round(6 * Theme.scale)
   readonly property int hairlineWidth: Math.round(1 * Theme.scale)
   readonly property bool sectionActive: root.screen !== undefined && root.screen !== null && Panels.trayScreen === root.screen.name && (Panels.openOn("tray", root.screen.name) || Panels.isClosing(root.screen.name))
-  readonly property int openIndex: {
-    if (!Panels.trayItem) {
+  function indexOf(item) {
+    if (!item) {
       return -1
     }
     const all = root.items
     for (let i = 0; i < all.length; i++) {
-      if (all[i] === Panels.trayItem) {
+      if (all[i] === item) {
         return i
       }
     }
     return -1
   }
-  readonly property var stemLocal: root.sectionActive && root.openIndex >= 0 ? root.sectionRect(root.openIndex) : null
+
+  readonly property int openIndex: root.indexOf(Panels.trayItem)
+  readonly property int prevIndex: root.indexOf(Panels.trayPrevItem)
+  readonly property int shownIndex: Panels.traySwitching && Panels.traySwitchT < Panels.traySwitchClose ? root.prevIndex : root.openIndex
+  readonly property var stemLocal: root.sectionActive && root.shownIndex >= 0 ? root.sectionRect(root.shownIndex) : null
   readonly property var trayDrain: Panels.pillDrain(root.screen ? root.screen.name : "", "tray")
   readonly property bool drainShown: root.stemLocal !== null && root.trayDrain.level > 0
-  readonly property bool touchesLeft: root.openIndex === 0
-  readonly property bool touchesRight: root.openIndex === root.items.length - 1
 
   readonly property var items: {
     const all = SystemTray.items
@@ -62,27 +64,43 @@ BarButton {
       return null
     }
     const step = root.iconSize + root.itemGap
-    const left = index === 0 ? 0 : content.x + (index - 1) * step + root.iconSize + root.hairlineInset + root.hairlineWidth
-    const right = index === root.items.length - 1 ? root.width : content.x + index * step + root.iconSize + root.hairlineInset
+    const center = content.x + index * step + root.iconSize / 2
+    const width = Theme.capsuleThickness
     return {
-      x: left,
+      x: center - width / 2,
       y: 0,
-      width: right - left,
+      width: width,
       height: root.height
     }
   }
 
+  Repeater {
+    model: Math.max(0, root.items.length - 1)
+
+    delegate: Rectangle {
+      required property int index
+
+      x: content.x + index * (root.iconSize + root.itemGap) + root.iconSize + root.hairlineInset
+      anchors.verticalCenter: parent.verticalCenter
+      width: root.hairlineWidth
+      height: Math.round(14 * Theme.scale)
+      radius: width / 2
+      color: Theme.surfaceHigher
+    }
+  }
+
   DrainFill {
+    readonly property real inset: root.borderWidth
+
     x: root.stemLocal ? root.stemLocal.x : 0
+    y: root.stemLocal ? inset : 0
     width: root.stemLocal ? root.stemLocal.width : 0
     visible: root.drainShown
     level: root.trayDrain.level
     alpha: root.trayDrain.alpha
     square: root.trayDrain.square
-    capsuleHeight: root.height
-    capsuleRadius: Theme.capsuleRadius
-    roundLeft: root.touchesLeft
-    roundRight: root.touchesRight
+    capsuleHeight: root.height - inset
+    capsuleRadius: Math.max(0, Theme.capsuleRadius - inset)
     tintColor: root.restColor
   }
 
@@ -102,6 +120,7 @@ BarButton {
         required property var modelData
 
         readonly property bool last: index === root.items.length - 1
+        readonly property bool opened: root.sectionActive && (trayItem.index === root.shownIndex || trayItem.index === root.openIndex)
 
         width: icon.width + (trayItem.last ? 0 : root.itemGap)
         height: Theme.capsuleThickness
@@ -116,7 +135,7 @@ BarButton {
           HoverPill {
             id: iconPill
 
-            hovered: trayArea.containsMouse
+            hovered: trayArea.containsMouse && !trayItem.opened
           }
 
           IconImage {
@@ -152,16 +171,6 @@ BarButton {
             }
             onWheel: event => trayItem.modelData.scroll(event.angleDelta.y, false)
           }
-        }
-
-        Rectangle {
-          visible: !trayItem.last
-          x: icon.width + root.hairlineInset
-          anchors.verticalCenter: parent.verticalCenter
-          width: root.hairlineWidth
-          height: Math.round(14 * Theme.scale)
-          radius: width / 2
-          color: Theme.surfaceHigher
         }
       }
     }

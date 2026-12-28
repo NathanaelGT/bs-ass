@@ -3,6 +3,8 @@ import QtQuick
 import Quickshell
 
 Singleton {
+  id: root
+
   property var openState: ({
       name: "",
       screen: ""
@@ -32,6 +34,10 @@ Singleton {
   signal barReadyStateChanged(string screen, bool ready)
   property var closingScreens: ({})
   property var trayItem: null
+  property var trayPrevItem: null
+  property real traySwitchT: 1
+  readonly property bool traySwitching: traySwitchT < 1
+  readonly property real traySwitchClose: 0.3
   property string trayScreen: ""
   property int cycleCount: 0
   property var morphState: ({
@@ -223,6 +229,11 @@ Singleton {
     if (screen && screen.length > 0) {
       lastPanelScreen = screen
     }
+    if (name !== "tray") {
+      traySwitchAnim.stop()
+      trayPrevItem = null
+      traySwitchT = 1
+    }
     if (!openOn(name, screen)) {
       const switching = panel !== "" && screenName === screen && !morphExcluded.includes(panel) && !morphExcluded.includes(name)
       setMorph(switching ? panel : "", switching ? name : "", switching ? screen : "")
@@ -269,7 +280,20 @@ Singleton {
     onTriggered: Panels.clearPrewarm()
   }
 
+  NumberAnimation {
+    id: traySwitchAnim
+
+    target: root
+    property: "traySwitchT"
+    from: 0
+    to: 1
+    easing.type: Easing.Linear
+  }
+
   function close() {
+    traySwitchAnim.stop()
+    trayPrevItem = null
+    traySwitchT = 1
     setMorph("", "", "")
     openState = {
       name: "",
@@ -282,13 +306,27 @@ Singleton {
       close()
       return
     }
+    if (openOn("tray", screen) && trayItem !== null && trayItem !== item && trayScreen === screen) {
+      traySwitchAnim.stop()
+      trayPrevItem = root.traySwitching && root.traySwitchT < root.traySwitchClose ? trayPrevItem : trayItem
+      traySwitchT = 0
+      traySwitchAnim.duration = Math.round(200 * animSlowdown)
+      traySwitchAnim.restart()
+    } else {
+      traySwitchAnim.stop()
+      trayPrevItem = null
+      traySwitchT = 1
+    }
     trayItem = item
     trayScreen = screen
     open("tray", screen)
   }
 
   function clearTray() {
+    traySwitchAnim.stop()
     trayItem = null
+    trayPrevItem = null
+    traySwitchT = 1
     trayScreen = ""
   }
 
