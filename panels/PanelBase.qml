@@ -705,6 +705,9 @@ Item {
     if (root.stemEnabled && stemSlideDelay.running) {
       return
     }
+    if (root.attached && !root.topDocked && !Panels.barReadyFor(root.screenId)) {
+      return
+    }
     root.slideUnlocked = true
   }
   Component.onCompleted: {
@@ -1042,6 +1045,12 @@ Item {
 
     function onMorphFromChanged() {
       root.tryStartMorphIn()
+    }
+
+    function onBarReadyStateChanged(screen, ready) {
+      if (screen === root.screenId && ready) {
+        root.tryUnlockSlide()
+      }
     }
   }
 
