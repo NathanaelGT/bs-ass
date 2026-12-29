@@ -7,7 +7,9 @@ Singleton {
   id: root
 
   property var jobs: ({})
-  readonly property bool listening: serverProc.running
+  property var client: null
+  readonly property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-transfers.sock"
+  readonly property bool listening: socketServer.active
 
   signal failed(var job)
   signal succeeded(var job, real elapsedMs)
@@ -26,7 +28,10 @@ Singleton {
       cancelling: true
     })
     root.jobs = next
-    serverProc.write("cancel " + job.id + "\n")
+    if (root.client) {
+      root.client.write("cancel " + job.id + "\n")
+      root.client.flush()
+    }
   }
 
   function readLine(line) {
@@ -57,29 +62,28 @@ Singleton {
     root.jobs = next
   }
 
-  Process {
-    id: serverProc
+  SocketServer {
+    id: socketServer
 
-    running: true
-    stdinEnabled: true
-    command: [Quickshell.shellDir + "/services/job-view-server.py"]
-    stdout: SplitParser {
-      onRead: line => root.readLine(line)
-    }
-    stderr: SplitParser {
-      onRead: line => console.warn("job-view-server:", line)
-    }
-    onExited: code => {
-      console.warn("job-view-server exited with code", code)
-      root.jobs = {}
-      restartTimer.restart()
-    }
-  }
+    active: true
+    path: root.socketPath
+    handler: Component {
+      Socket {
+        id: clientSocket
 
-  Timer {
-    id: restartTimer
-
-    interval: 5000
-    onTriggered: serverProc.running = true
+        parser: SplitParser {
+          splitMarker: "\n"
+          onRead: line => root.readLine(line)
+        }
+        onConnectedChanged: {
+          if (clientSocket.connected) {
+            root.client = clientSocket
+          } else if (root.client === clientSocket) {
+            root.client = null
+            root.jobs = {}
+          }
+        }
+      }
+    }
   }
 }
