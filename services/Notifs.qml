@@ -43,7 +43,7 @@ Singleton {
   readonly property int bannerStepMs: 50
   readonly property int bannerRetreatMs: 360
   readonly property int bannerRowLimit: 3
-  readonly property var sidePanels: ["volume", "battery", "network", "bluetooth"]
+  readonly property var sidePanels: ["tray", "devices", "network", "bluetooth", "volume", "battery"]
 
   readonly property bool bannerVisible: bannerPhase !== "hidden"
   readonly property bool bannerCritical: bannerCriticalActive()

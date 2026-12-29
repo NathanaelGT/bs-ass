@@ -41,10 +41,11 @@ absolute 15 s cap when any active notification is Critical; group members'
 expiry pauses while the Banner is up and resumes on retreat. Critical gets a red
 border and row dot. Hover pauses the session. The existing suppression rules
 stay: any center or floating panel on eDP-1 suppresses the Banner, side panels
-do not; if the group is still active when an unrelated center panel closes, the
-Banner replays expanded. Opening the notifications panel by any route
-during the session, or using the clock lobe to open the Dashboard, acknowledges
-the group and cancels replay.
+(tray, devices, network, bluetooth, volume, battery) do not; if the group is
+still active when an unrelated center panel closes, the Banner replays
+expanded. Opening the notifications panel by any route during the session, or
+using the clock lobe to open the Dashboard, acknowledges the group and cancels
+replay.
 
 The retreat is the split, played while the blob is still opaque: the blob is
 drawn as two lobes with animated inner corner radii, so the seam pushes apart

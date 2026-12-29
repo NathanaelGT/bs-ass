@@ -32,12 +32,12 @@ capped at 15 s so Critical never hides the clock indefinitely, idle/hover
 pause inherited from the record) lives in `services/Notifs.qml`. Spawn is
 suppressed while a center/floating panel is open on eDP-1 (dashboard, music,
 notifications, launcher, power, window-switcher — anything whose card
-overlaps the banner region or hides the bar); side panels (volume, battery,
-network, bluetooth) do not suppress. A center panel opened mid-banner
-collapses it; the notification itself is untouched (archive/chime rules are
-unchanged). While up: the banner pill's left-click opens the notifications
-panel and right-click dismisses the notification; the bell keeps its own
-handlers.
+overlaps the banner region or hides the bar); side panels (tray, devices,
+network, bluetooth, volume, battery) do not suppress. A center panel opened
+mid-banner collapses it; the notification itself is untouched (archive/chime
+rules are unchanged). While up: the banner pill's left-click opens the
+notifications panel and right-click dismisses the notification; the bell keeps
+its own handlers.
 
 Arrival rules: the bell widget's bar badge is the unread count (arrivals
 since the panel last opened), not the live count; the chime plays on every
