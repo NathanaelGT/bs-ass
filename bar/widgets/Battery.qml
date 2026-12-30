@@ -4,7 +4,7 @@ import "../../theme"
 import "../../components"
 import "../../services"
 
-BarButton {
+BarSection {
   id: root
 
   property var screen
@@ -13,8 +13,7 @@ BarButton {
 
   readonly property int edgePad: Math.round(10 * Theme.scale)
 
-  implicitWidth: timeLabel.visible ? edgePad + icon.implicitWidth + Math.round(5 * Theme.scale) + timeLabel.implicitWidth + edgePad : edgePad + icon.implicitWidth + edgePad
-  active: Panels.openOn("battery", root.screen.name)
+  implicitWidth: root.edgePad * 2 + content.width
   onClicked: Panels.toggle("battery", root.screen.name)
   onRightClicked: Panels.open("battery", root.screen.name)
 
@@ -37,24 +36,37 @@ BarButton {
     return h > 0 ? h + "h " + m + "m" : m + "m"
   }
 
-  BatteryIcon {
-    id: icon
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: parent.left
-    anchors.leftMargin: root.edgePad
-    level: root.pct
-    color: root.tint
-  }
+  Item {
+    id: content
 
-  Text {
-    id: timeLabel
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: icon.right
-    anchors.leftMargin: Math.round(5 * Theme.scale)
-    visible: text.length > 0
-    text: root.charging ? root.formatTime(root.device ? root.device.timeToFull : 0) : root.formatTime(root.device ? root.device.timeToEmpty : 0)
-    color: Theme.subtext
-    font.family: Theme.fontFamily
-    font.pixelSize: Theme.fontSizeSmall
+    readonly property int textGap: Math.round(5 * Theme.scale)
+
+    anchors.centerIn: parent
+    width: icon.implicitWidth + (timeLabel.visible ? textGap + timeLabel.implicitWidth : 0)
+    height: Math.max(icon.implicitHeight, timeLabel.implicitHeight)
+
+    HoverPill {
+      hovered: root.hovered && !root.opened
+    }
+
+    BatteryIcon {
+      id: icon
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      level: root.pct
+      color: root.tint
+    }
+
+    Text {
+      id: timeLabel
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: icon.right
+      anchors.leftMargin: content.textGap
+      visible: text.length > 0
+      text: root.charging ? root.formatTime(root.device ? root.device.timeToFull : 0) : root.formatTime(root.device ? root.device.timeToEmpty : 0)
+      color: Theme.subtext
+      font.family: Theme.fontFamily
+      font.pixelSize: Theme.fontSizeSmall
+    }
   }
 }

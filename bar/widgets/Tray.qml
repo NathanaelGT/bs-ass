@@ -4,18 +4,25 @@ import "../../theme"
 import "../../components"
 import "../../services"
 
-BarButton {
+Item {
   id: root
 
   property var screen
-
-  panelKey: "tray"
 
   readonly property int iconSize: Math.round(18 * Theme.scale)
   readonly property int itemGap: Math.round(13 * Theme.scale)
   readonly property int hairlineInset: Math.round(6 * Theme.scale)
   readonly property int hairlineWidth: Math.round(1 * Theme.scale)
+  readonly property int drainInset: Math.round(1 * Theme.scale)
   readonly property bool sectionActive: root.screen !== undefined && root.screen !== null && Panels.trayScreen === root.screen.name && (Panels.openOn("tray", root.screen.name) || Panels.isClosing(root.screen.name))
+  readonly property color restColor: Theme.capsuleFill
+
+  implicitWidth: content.implicitWidth + Math.round(18 * Theme.scale)
+  implicitHeight: Theme.capsuleThickness
+  height: implicitHeight
+  width: root.visible ? implicitWidth : 0
+  visible: content.implicitWidth > 0
+
   function indexOf(item) {
     if (!item) {
       return -1
@@ -29,12 +36,32 @@ BarButton {
     return -1
   }
 
+  function requestPrewarm() {
+    Panels.prewarm("tray")
+  }
+
+  function sectionRect(index) {
+    if (index < 0 || index >= root.items.length) {
+      return null
+    }
+    const step = root.iconSize + root.itemGap
+    const center = content.x + index * step + root.iconSize / 2
+    const width = Theme.capsuleThickness
+    return {
+      x: center - width / 2,
+      y: 0,
+      width: width,
+      height: root.height
+    }
+  }
+
   readonly property int openIndex: root.indexOf(Panels.trayItem)
   readonly property int prevIndex: root.indexOf(Panels.trayPrevItem)
   readonly property int shownIndex: Panels.traySwitching && Panels.traySwitchT < Panels.traySwitchClose ? root.prevIndex : root.openIndex
   readonly property var stemLocal: root.sectionActive && root.shownIndex >= 0 ? root.sectionRect(root.shownIndex) : null
-  readonly property var trayDrain: Panels.pillDrain(root.screen ? root.screen.name : "", "tray")
-  readonly property bool drainShown: root.stemLocal !== null && root.trayDrain.level > 0
+  readonly property var drain: Panels.pillDrain(root.screen ? root.screen.name : "", "tray")
+  readonly property bool opened: root.stemLocal !== null && root.shownIndex === root.items.length - 1
+  readonly property bool drainShown: root.stemLocal !== null && root.drain.level > 0
 
   readonly property var items: {
     const all = SystemTray.items
@@ -52,26 +79,21 @@ BarButton {
     return result
   }
 
-  implicitWidth: content.implicitWidth + Math.round(18 * Theme.scale)
-  borderWidth: Math.round(1 * Theme.scale)
-  borderColor: Theme.capsuleBorder
-  fill: Theme.capsuleFill
-  hoverFill: Theme.capsuleFill
-  visible: content.implicitWidth > 0
+  HoverHandler {
+    id: trayHover
 
-  function sectionRect(index) {
-    if (index < 0 || index >= root.items.length) {
-      return null
+    onHoveredChanged: if (trayHover.hovered) {
+      prewarmDwell.restart()
+    } else {
+      prewarmDwell.stop()
     }
-    const step = root.iconSize + root.itemGap
-    const center = content.x + index * step + root.iconSize / 2
-    const width = Theme.capsuleThickness
-    return {
-      x: center - width / 2,
-      y: 0,
-      width: width,
-      height: root.height
-    }
+  }
+
+  Timer {
+    id: prewarmDwell
+
+    interval: 120
+    onTriggered: root.requestPrewarm()
   }
 
   Repeater {
@@ -90,15 +112,15 @@ BarButton {
   }
 
   DrainFill {
-    readonly property real inset: root.borderWidth
+    readonly property real inset: root.drainInset
 
     x: root.stemLocal ? root.stemLocal.x : 0
     y: root.stemLocal ? inset : 0
     width: root.stemLocal ? root.stemLocal.width : 0
     visible: root.drainShown
-    level: root.trayDrain.level
-    alpha: root.trayDrain.alpha
-    square: root.trayDrain.square
+    level: root.drain.level
+    alpha: root.drain.alpha
+    square: root.drain.square
     capsuleHeight: root.height - inset
     capsuleRadius: Math.max(0, Theme.capsuleRadius - inset)
     tintColor: root.restColor

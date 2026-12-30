@@ -478,19 +478,6 @@ Item {
     const top = root.dockY - root.contentRise
     return `M ${pill.x} ${top}` + root.flareDescent(top) + ` L ${pill.x + pill.width} ${top} Z`
   }
-  function wellCornerPatchPath() {
-    let d = ""
-    for (const side of [-1, 1]) {
-      const corner = root.sideTopCorner(side)
-      if (root.flushSide(side) || corner <= Theme.panelWellBorderWidth / 2) {
-        continue
-      }
-      const cornerY = root.sideTopCornerY(side)
-      const edge = root.cardX + (side < 0 ? root.wellLeft : root.wellRight)
-      d += `M ${edge} ${root.dockY + cornerY} L ${edge} ${root.dockY} L ${edge - side * corner} ${root.dockY} A ${corner} ${cornerY} 0 0 ${side < 0 ? 0 : 1} ${edge} ${root.dockY + cornerY} Z `
-    }
-    return d
-  }
   function svgArc(rx, ry, x, y, sweep) {
     return rx > 0.01 && ry > 0.01 ? ` A ${rx} ${ry} 0 0 ${sweep} ${x} ${y}` : ` L ${x} ${y}`
   }
@@ -1783,48 +1770,6 @@ Item {
       GradientStop {
         position: 1
         color: root.liquidShade(liquidGap, liquidGap.slabTop + liquidGap.height)
-      }
-    }
-  }
-
-  Shape {
-    id: wellCornerPatch
-
-    visible: connectionReveal.visible && root.growActive
-    width: root.width
-    height: root.height
-    preferredRendererType: Shape.CurveRenderer
-
-    ShapePath {
-      fillColor: Theme.base
-      strokeColor: "transparent"
-
-      PathSvg {
-        path: root.wellCornerPatchPath()
-      }
-    }
-  }
-
-  Shape {
-    id: dropCorners
-
-    readonly property real edgeLeft: root.sideWellEdge(-1)
-    readonly property real edgeRight: root.sideWellEdge(1)
-    readonly property real dropBottom: root.connectionBottom
-    readonly property real rLeft: root.sideBottomCorner(-1)
-    readonly property real rRight: root.sideBottomCorner(1)
-
-    visible: connectionReveal.visible && root.growActive
-    width: root.width
-    height: root.height
-    preferredRendererType: Shape.CurveRenderer
-
-    ShapePath {
-      fillColor: Theme.base
-      strokeColor: "transparent"
-
-      PathSvg {
-        path: `M ${dropCorners.edgeLeft - 1} ${dropCorners.dropBottom - dropCorners.rLeft} L ${dropCorners.edgeLeft} ${dropCorners.dropBottom - dropCorners.rLeft} A ${dropCorners.rLeft} ${dropCorners.rLeft} 0 0 0 ${dropCorners.edgeLeft + dropCorners.rLeft} ${dropCorners.dropBottom} L ${dropCorners.edgeLeft + dropCorners.rLeft} ${dropCorners.dropBottom + 1} L ${dropCorners.edgeLeft - 1} ${dropCorners.dropBottom + 1} Z M ${dropCorners.edgeRight + 1} ${dropCorners.dropBottom - dropCorners.rRight} L ${dropCorners.edgeRight} ${dropCorners.dropBottom - dropCorners.rRight} A ${dropCorners.rRight} ${dropCorners.rRight} 0 0 1 ${dropCorners.edgeRight - dropCorners.rRight} ${dropCorners.dropBottom} L ${dropCorners.edgeRight - dropCorners.rRight} ${dropCorners.dropBottom + 1} L ${dropCorners.edgeRight + 1} ${dropCorners.dropBottom + 1} Z`
       }
     }
   }

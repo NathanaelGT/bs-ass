@@ -5,14 +5,12 @@ import "../../theme"
 import "../../components"
 import "../../services"
 
-BarButton {
+BarSection {
   id: root
 
   property var screen
   panelKey: "bluetooth"
   drainScreen: root.screen.name
-
-  active: Panels.openOn("bluetooth", root.screen.name)
 
   onClicked: Panels.toggle("bluetooth", root.screen.name)
   onRightClicked: {
@@ -35,10 +33,22 @@ BarButton {
     return false
   }
 
-  Icon {
+  Item {
+    id: content
+
     anchors.centerIn: parent
-    name: !root.on ? "bluetooth-off" : root.connected ? "bluetooth-connected" : "bluetooth"
-    color: root.connected ? Theme.primary : Theme.text
-    font.pixelSize: Theme.iconSizeLarge
+    width: Theme.iconSizeLarge
+    height: Theme.iconSizeLarge
+
+    HoverPill {
+      hovered: root.hovered && !root.opened
+    }
+
+    Icon {
+      anchors.fill: parent
+      name: !root.on ? "bluetooth-off" : root.connected ? "bluetooth-connected" : "bluetooth"
+      color: root.connected ? Theme.primary : Theme.text
+      font.pixelSize: Theme.iconSizeLarge
+    }
   }
 }

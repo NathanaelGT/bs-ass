@@ -48,7 +48,8 @@ PanelWindow {
       bellWidth: notifWidget.width,
       hovered: clockWidget.hovered || notifWidget.hovered
     })
-  readonly property var pillRects: ({
+  readonly property var pillRects: {
+    const rects = {
       music: {
         x: musicRestX,
         y: musicWidget.y,
@@ -62,21 +63,22 @@ PanelWindow {
         width: notifWidget.width,
         height: notifWidget.height,
         color: notifWidget.restColor
-      },
-      devices: statusPill(devicesWidget),
-      network: statusPill(networkWidget),
-      bluetooth: statusPill(bluetoothWidget),
-      volume: statusPill(volumeWidget),
-      battery: statusPill(batteryWidget),
-      tray: trayWidget.stemLocal ? {
-        x: statusRow.x + trayWidget.x + trayWidget.stemLocal.x,
-        y: statusRow.y + trayWidget.y + trayWidget.stemLocal.y,
-        width: trayWidget.stemLocal.width,
-        height: trayWidget.stemLocal.height,
-        color: trayWidget.restColor
+      }
+    }
+    const status = statusCapsule.pillRects
+    for (const key in status) {
+      const rect = status[key]
+      rects[key] = rect ? {
+        x: statusCapsule.x + rect.x,
+        y: statusCapsule.y + rect.y,
+        width: rect.width,
+        height: rect.height,
+        color: rect.color
       } : null
-    })
-  readonly property int statusRight: Math.round(statusRow.x + statusRow.width)
+    }
+    return rects
+  }
+  readonly property int statusRight: Math.round(statusCapsule.x + statusCapsule.width)
   readonly property var bellDefaults: ({
       hovered: false,
       separation: 1,
@@ -124,16 +126,6 @@ PanelWindow {
     }
     anim.stop()
     root[property] = Math.min(root.cornerRadius, gap / 2)
-  }
-
-  function statusPill(widget) {
-    return {
-      x: statusRow.x + widget.x,
-      y: statusRow.y + widget.y,
-      width: widget.width,
-      height: widget.height,
-      color: widget.restColor
-    }
   }
 
   function testState() {
@@ -355,44 +347,13 @@ PanelWindow {
         merged: root.bannerActive && (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
       }
 
-      Row {
-        id: statusRow
+      StatusCapsule {
+        id: statusCapsule
 
         anchors.right: parent.right
         anchors.rightMargin: root.edgeMargin + Math.round(6 * Theme.scale)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(4 * Theme.scale)
-
-        Tray {
-          id: trayWidget
-
-          screen: root.screen
-        }
-        Devices {
-          id: devicesWidget
-
-          screen: root.screen
-        }
-        Network {
-          id: networkWidget
-
-          screen: root.screen
-        }
-        Bluetooth {
-          id: bluetoothWidget
-
-          screen: root.screen
-        }
-        Volume {
-          id: volumeWidget
-
-          screen: root.screen
-        }
-        Battery {
-          id: batteryWidget
-
-          screen: root.screen
-        }
+        screen: root.screen
       }
     }
   }

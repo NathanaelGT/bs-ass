@@ -5,14 +5,12 @@ import "../../theme"
 import "../../components"
 import "../../services"
 
-BarButton {
+BarSection {
   id: root
 
   property var screen
   panelKey: "network"
   drainScreen: root.screen.name
-
-  active: Panels.openOn("network", root.screen.name)
 
   onClicked: Panels.toggle("network", root.screen.name)
   onRightClicked: Networking.wifiEnabled = !Networking.wifiEnabled
@@ -34,10 +32,22 @@ BarButton {
     return "wifi-0"
   }
 
-  Icon {
+  Item {
+    id: content
+
     anchors.centerIn: parent
-    name: root.glyph
-    color: root.enabled ? Theme.text : Theme.overlay
-    font.pixelSize: Theme.iconSizeLarge
+    width: Theme.iconSizeLarge
+    height: Theme.iconSizeLarge
+
+    HoverPill {
+      hovered: root.hovered && !root.opened
+    }
+
+    Icon {
+      anchors.fill: parent
+      name: root.glyph
+      color: root.enabled ? Theme.text : Theme.overlay
+      font.pixelSize: Theme.iconSizeLarge
+    }
   }
 }

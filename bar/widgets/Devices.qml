@@ -3,14 +3,12 @@ import "../../theme"
 import "../../components"
 import "../../services"
 
-BarButton {
+BarSection {
   id: root
 
   property var screen
   panelKey: "devices"
   drainScreen: root.screen.name
-
-  active: Panels.openOn("devices", root.screen.name)
 
   onClicked: Panels.toggle("devices", root.screen.name)
 
@@ -30,11 +28,23 @@ BarButton {
     Drivers.refreshAll(ConnectedDevices.devices)
   }
 
-  Icon {
+  Item {
+    id: content
+
     anchors.centerIn: parent
-    name: "devices"
-    color: Theme.text
-    font.pixelSize: Theme.iconSizeLarge
+    width: Theme.iconSizeLarge
+    height: Theme.iconSizeLarge
+
+    HoverPill {
+      hovered: root.hovered && !root.opened
+    }
+
+    Icon {
+      anchors.fill: parent
+      name: "devices"
+      color: Theme.text
+      font.pixelSize: Theme.iconSizeLarge
+    }
   }
 
   Row {

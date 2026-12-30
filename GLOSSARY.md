@@ -73,10 +73,17 @@ be blank and attached menus on the top layer would be invisible.
 _Avoid_: fullscreen mode, top mode
 
 **Capsule**:
-One of the bar's right-hand standalone widgets — the Tray, Devices, Network,
-Bluetooth, Volume and Battery buttons — a rounded icon widget its panel pours
-out of. Unlike a Pill it never merges.
+The bar's single right-hand rounded widget, holding every status section —
+the Tray items, Devices, Network, Bluetooth, Volume and Battery — sharing one
+border and fill, hairline-separated. Each section's panel pours out of its own
+part of the Capsule. Unlike a Pill it never merges.
 _Avoid_: pill (the bell, clock and music), button, status icon
+
+**Section**:
+One hairline-separated, independently clickable part of the Capsule — a Tray
+item or one of Devices, Network, Bluetooth, Volume and Battery — hovered and
+poured from on its own location.
+_Avoid_: capsule (for a section), button, icon
 
 **Well**:
 The darker bordered card inside a panel, joined to the Capsule or Pill the
@@ -451,7 +458,7 @@ _Avoid_: plugin, integration, handler
 ## Tray
 
 **Tray**:
-The first Capsule: one icon per Tray item, hairline-separated into sections.
+The leading group of sections in the Capsule: one section per Tray item.
 It shows every Tray item not marked passive and nothing of its own.
 _Avoid_: system tray (the protocol's name), notification area
 
