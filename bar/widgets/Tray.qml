@@ -17,7 +17,7 @@ Item {
   readonly property bool sectionActive: root.screen !== undefined && root.screen !== null && Panels.trayScreen === root.screen.name && (Panels.openOn("tray", root.screen.name) || Panels.isClosing(root.screen.name))
   readonly property color restColor: Theme.capsuleFill
 
-  implicitWidth: content.implicitWidth + Math.round(18 * Theme.scale)
+  implicitWidth: content.implicitWidth + Theme.capsuleThickness - root.iconSize
   implicitHeight: Theme.capsuleThickness
   height: implicitHeight
   width: root.visible ? implicitWidth : 0
