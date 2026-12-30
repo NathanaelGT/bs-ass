@@ -69,7 +69,8 @@ Item {
       y: root.level * root.capsuleHeight
       width: parent.width
       height: root.capsuleHeight
-      color: Qt.tint(root.fillColor, Qt.rgba(root.tintColor.r, root.tintColor.g, root.tintColor.b, root.alpha))
+      color: Qt.tint(root.fillColor, Qt.rgba(
+        root.tintColor.r, root.tintColor.g, root.tintColor.b, root.alpha))
       topLeftRadius: root.roundLeft ? topRadius : 0
       topRightRadius: root.roundRight ? topRadius : 0
       bottomLeftRadius: root.roundLeft ? capRadius * (1 - root.square) : 0

@@ -35,7 +35,7 @@ A single-member thread is an ordinary card: one block and no count chip.
 Expiry moves a member into History without removing its block; only `×` or
 the sending app closing a notification takes a member out.
 
-`services/NotifStacks.qml` owns the rule as a pure function over entries
+`services/notifications/NotifStacks.qml` owns the rule as a pure function over entries
 (reading `key`, `appName`, `summary`, `ts`, `urgency`, `transient`, `active`,
 `sortId` and `day` from each, never the clock);
 `test notifStacks` feeds it synthetic timestamps so the gap, chaining and

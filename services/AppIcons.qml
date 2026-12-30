@@ -33,7 +33,11 @@ Singleton {
       const id = entry.id ? String(entry.id).toLowerCase() : ""
       const sc = entry.startupClass ? String(entry.startupClass).toLowerCase() : ""
       const nm = entry.name ? String(entry.name).toLowerCase() : ""
-      if (id === lower || sc === lower || nm === lower || id.indexOf(lower + "-") === 0 || lower.indexOf(id + "-") === 0 || (sc && (sc.indexOf(lower + "-") === 0 || lower.indexOf(sc + "-") === 0))) {
+      if (id === lower || sc === lower || nm === lower
+        || id.indexOf(lower + "-") === 0
+        || lower.indexOf(id + "-") === 0
+        || (sc && (sc.indexOf(lower + "-") === 0
+          || lower.indexOf(sc + "-") === 0))) {
         return {
           name: entry.name ? String(entry.name) : String(cls),
           icon: entry.icon ? String(entry.icon) : ""

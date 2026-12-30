@@ -4,6 +4,7 @@ import "../theme"
 import "../components"
 import "../services"
 import "widgets"
+import "../services/notifications"
 
 PanelWindow {
   id: root
@@ -21,12 +22,14 @@ PanelWindow {
 
   readonly property bool laptop: screen.name === "eDP-1"
   readonly property bool bannerActive: Notifs.bannerScreen === screen.name && Notifs.bannerVisible
-  readonly property bool bannerHost: Notifs.bannerScreen === screen.name && (Notifs.bannerVisible || Notifs.bannerPending)
+  readonly property bool bannerHost: Notifs.bannerScreen === screen.name
+    && (Notifs.bannerVisible || Notifs.bannerPending)
   readonly property int edgeMargin: laptop ? 0 : Theme.barMargin
   readonly property int cornerRadius: laptop ? 0 : Theme.barRadius
   readonly property bool reserveSpace: laptop
   readonly property bool autoHide: !laptop
-  readonly property bool explorerHere: Panels.panel === "explorer" && Panels.screenName === screen.name
+  readonly property bool explorerHere: Panels.panel === "explorer"
+    && Panels.screenName === screen.name
   readonly property bool closingHere: Panels.isClosing(screen.name)
   property bool explorerJoined: false
   property real bottomRadius: cornerRadius
@@ -40,7 +43,9 @@ PanelWindow {
   readonly property real bellRestX: clockRestX - centerGap - notifWidget.width
   readonly property real musicRestX: clockRestX + clockWidget.fullWidth + centerGap
   readonly property bool musicMerged: musicWidget.showingTitle && !root.bannerActive
-  readonly property int clusterWidth: (musicWidget.visible ? centerGap + musicWidget.iconOnlyWidth : 0) + clockWidget.fullWidth + centerGap + notifWidget.width
+  readonly property int clusterWidth: (musicWidget.visible
+    ? centerGap + musicWidget.iconOnlyWidth : 0) + clockWidget.fullWidth
+    + centerGap + notifWidget.width
   readonly property int clusterRight: Math.round(bellRestX + clusterWidth)
   readonly property var bannerMetrics: ({
       bellRestX: Math.round(bellRestX),
@@ -85,7 +90,8 @@ PanelWindow {
       expand: 0,
       lobeOpacity: 0
     })
-  readonly property var bellInfo: root.bannerActive && Panels.bannerBellFor(screen.name) || root.bellDefaults
+  readonly property var bellInfo: root.bannerActive
+    && Panels.bannerBellFor(screen.name) || root.bellDefaults
   readonly property bool bannerSettled: root.shown && Math.abs(visual.y) < 0.5
 
   onBannerSettledChanged: Panels.setBarReady(screen.name, bannerSettled)
@@ -154,9 +160,16 @@ PanelWindow {
   property bool revealed: false
   readonly property int hiddenY: -(Theme.barThickness + Theme.shadowPad)
   readonly property bool floatingPanel: Panels.panel === "window-switcher"
-  readonly property bool menuOpen: Panels.panel !== "" && !floatingPanel && Panels.screenName === screen.name && !Hypr.fullscreen(screen.name) || (Polkit.active && Polkit.pinScreen === screen.name && !Hypr.fullscreen(screen.name))
-  readonly property bool tilelessShown: autoHide && Hypr.tileless(screen.name) && !Hypr.fullscreen(screen.name)
-  readonly property bool shown: !autoHide || revealed || dragReveal.containsDrag || menuOpen || (Panels.isClosing(screen.name) && !Hypr.fullscreen(screen.name)) || notifWidget.merging || tilelessShown || root.bannerHost
+  readonly property bool menuOpen: Panels.panel !== "" && !floatingPanel
+    && Panels.screenName === screen.name && !Hypr.fullscreen(screen.name)
+    || (Polkit.active && Polkit.pinScreen === screen.name
+      && !Hypr.fullscreen(screen.name))
+  readonly property bool tilelessShown: autoHide && Hypr.tileless(screen.name)
+    && !Hypr.fullscreen(screen.name)
+  readonly property bool shown: !autoHide || revealed || dragReveal.containsDrag
+    || menuOpen || (Panels.isClosing(screen.name)
+      && !Hypr.fullscreen(screen.name))
+    || notifWidget.merging || tilelessShown || root.bannerHost
   readonly property bool maskFull: shown || visual.y > root.hiddenY + 0.5
 
   mask: Region {
@@ -173,7 +186,9 @@ PanelWindow {
       return
     }
     root.revealed = barHover.hovered
-    Panels.barHoverScreen = barHover.hovered && root.shown ? screen.name : (Panels.barHoverScreen === screen.name ? "" : Panels.barHoverScreen)
+    Panels.barHoverScreen = barHover.hovered && root.shown
+      ? screen.name
+      : (Panels.barHoverScreen === screen.name ? "" : Panels.barHoverScreen)
   }
 
   onShownChanged: root.syncHover()
@@ -280,7 +295,8 @@ PanelWindow {
 
         x: root.bellRestX - Theme.shadowPad
         y: (Theme.barThickness - Theme.capsuleThickness) / 2 - Theme.shadowPad
-        width: notifWidget.width + root.centerGap * (1 - root.bellInfo.separation) + Theme.shadowPad * 2
+        width: notifWidget.width + root.centerGap * (1 - root.bellInfo.separation)
+          + Theme.shadowPad * 2
         height: Theme.capsuleThickness + Math.max(0, root.bellInfo.expand) + Theme.shadowPad * 2
         opacity: root.bellInfo.lobeOpacity
         visible: root.bannerActive && opacity > 0
@@ -325,7 +341,8 @@ PanelWindow {
         x: root.clockRestX
         anchors.verticalCenter: parent.verticalCenter
         screen: root.screen
-        merged: root.bannerActive && (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
+        merged: root.bannerActive && (Notifs.bannerPhase === "compact"
+          || Notifs.bannerPhase === "expanded")
       }
 
       Music {
@@ -344,7 +361,8 @@ PanelWindow {
         x: root.bellRestX
         anchors.verticalCenter: parent.verticalCenter
         screen: root.screen
-        merged: root.bannerActive && (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
+        merged: root.bannerActive && (Notifs.bannerPhase === "compact"
+          || Notifs.bannerPhase === "expanded")
       }
 
       StatusCapsule {

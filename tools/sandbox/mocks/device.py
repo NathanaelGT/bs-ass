@@ -50,7 +50,9 @@ def add_network(name, signal, secure):
 
 
 def active_connections():
-    return dbus.Interface(system.get_object(NM, NM_PATH), dbus.PROPERTIES_IFACE).Get(NM, "ActiveConnections")
+    return dbus.Interface(
+        system.get_object(NM, NM_PATH), dbus.PROPERTIES_IFACE
+    ).Get(NM, "ActiveConnections")
 
 
 def drop():
@@ -64,7 +66,10 @@ def seed_wifi():
     nm.AddProperties(NM, {"ConnectivityCheckAvailable": False, "ConnectivityCheckEnabled": False})
     nm.AddWiFiDevice("mock_wifi", "wlan0", u(30))
     device = mock(NM, WIFI)
-    device.AddMethod(WIRELESS, "GetAllAccessPoints", "", "ao", f'ret = self.Get("{WIRELESS}", "AccessPoints")')
+    device.AddMethod(
+        WIRELESS, "GetAllAccessPoints", "", "ao",
+        f'ret = self.Get("{WIRELESS}", "AccessPoints")',
+    )
     device.AddMethod(WIRELESS, "RequestScan", "a{sv}", "", "")
     device.UpdateProperties(WIRELESS, {"WirelessCapabilities": u(0x3F)})
     add_network("HomeNet", 90, True)
@@ -79,7 +84,10 @@ def bluez():
 
 
 def address(name):
-    return "AA:BB:CC:" + ":".join(f"{byte:02X}" for byte in (sum(name.encode()) % 65521).to_bytes(3, "big"))
+    return "AA:BB:CC:" + ":".join(
+        f"{byte:02X}"
+        for byte in (sum(name.encode()) % 65521).to_bytes(3, "big")
+    )
 
 
 def seed_bluetooth():
@@ -113,7 +121,9 @@ def seed_battery():
     power = mock(UPOWER, UPOWER_PATH)
     power.AddDischargingBattery("mock_BAT", "Mock Battery", 62.0, dbus.Int64(7200))
     power.SetupDisplayDevice(
-        u(2), u(2), 62.0, 40.0, 65.0, 12.0, dbus.Int64(7200), dbus.Int64(0), True, "battery-good-symbolic", u(1)
+        u(2), u(2), 62.0, 40.0, 65.0, 12.0,
+        dbus.Int64(7200), dbus.Int64(0), True,
+        "battery-good-symbolic", u(1),
     )
 
 
@@ -131,7 +141,9 @@ def phone(args):
         case ["back"]:
             put(PHONE, f"{KDE}.device", "isReachable", True)
         case ["send", path]:
-            signal = dbus.lowlevel.SignalMessage(f"{PHONE}/share", f"{KDE}.device.share", "shareReceived")
+            signal = dbus.lowlevel.SignalMessage(
+                f"{PHONE}/share", f"{KDE}.device.share", "shareReceived"
+            )
             signal.append(f"file://{quote(path)}", signature="s")
             session.send_message(signal)
             session.flush()
@@ -149,14 +161,18 @@ match sys.argv[1:]:
     case ["wifi", "join", name]:
         drop()
         mock(NM, NM_PATH, NM).AddAndActivateConnection(
-            dbus.Dictionary({}, signature="sa{sv}"), dbus.ObjectPath(WIFI), dbus.ObjectPath(ap_path(name))
+            dbus.Dictionary({}, signature="sa{sv}"),
+            dbus.ObjectPath(WIFI),
+            dbus.ObjectPath(ap_path(name)),
         )
     case ["wifi", "add", name, signal, *rest]:
         add_network(name, int(signal), rest != ["open"])
     case ["wifi", "remove", name]:
         mock(NM, NM_PATH).RemoveAccessPoint(WIFI, ap_path(name))
     case ["wifi", "signal", name, percent]:
-        mock(NM, ap_path(name)).UpdateProperties(f"{NM}.AccessPoint", {"Strength": dbus.Byte(int(percent))})
+        mock(NM, ap_path(name)).UpdateProperties(
+            f"{NM}.AccessPoint", {"Strength": dbus.Byte(int(percent))}
+        )
     case ["bluetooth", "connect", name]:
         bluez().ConnectDevice("hci0", address(name))
     case ["bluetooth", "disconnect", name]:

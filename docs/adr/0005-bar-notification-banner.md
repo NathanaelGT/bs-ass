@@ -29,7 +29,7 @@ from the bell widget and slides left to cover the clock widget in
 merely covered. The state machine (latest active
 notification only, countdown shared with `Notifs.qml`'s 250 ms tick, sticky
 capped at 15 s so Critical never hides the clock indefinitely, idle/hover
-pause inherited from the record) lives in `services/Notifs.qml`. Spawn is
+pause inherited from the record) lives in `services/notifications/Notifs.qml`. Spawn is
 suppressed while a center/floating panel is open on eDP-1 (dashboard, music,
 notifications, launcher, power, window-switcher — anything whose card
 overlaps the banner region or hides the bar); side panels (tray, devices,

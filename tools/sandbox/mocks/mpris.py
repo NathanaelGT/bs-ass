@@ -11,12 +11,20 @@ PROPERTIES = "org.freedesktop.DBus.Properties"
 MOCK = "org.sandbox.Mock"
 MANAGER = "org.sandbox.MprisMock"
 PATH = "/org/sandbox/mpris"
-PLAYERS = {"mock1": "Mock Player", "mock2": "Second Player", "radio": "Mock Radio", "playerctld": "playerctld"}
+PLAYERS = {
+    "mock1": "Mock Player",
+    "mock2": "Second Player",
+    "radio": "Mock Radio",
+    "playerctld": "playerctld",
+}
 STATUSES = {"playing": "Playing", "paused": "Paused", "stopped": "Stopped"}
 CONST = {
-    "LoopStatus": "None", "Shuffle": False, "Rate": 1.0, "MinimumRate": 1.0, "MaximumRate": 1.0, "Volume": 1.0,
-    "CanGoNext": False, "CanGoPrevious": False, "CanSeek": True, "CanControl": True, "CanQuit": False,
-    "CanRaise": False, "HasTrackList": False, "SupportedUriSchemes": dbus.Array(["file"], signature="s"),
+    "LoopStatus": "None", "Shuffle": False, "Rate": 1.0,
+    "MinimumRate": 1.0, "MaximumRate": 1.0, "Volume": 1.0,
+    "CanGoNext": False, "CanGoPrevious": False, "CanSeek": True,
+    "CanControl": True, "CanQuit": False, "CanRaise": False,
+    "HasTrackList": False,
+    "SupportedUriSchemes": dbus.Array(["file"], signature="s"),
     "SupportedMimeTypes": dbus.Array([], signature="s"),
 }
 
@@ -57,8 +65,13 @@ class Player(dbus.service.Object):
             return dbus.Int64(30_000_000)
         if key == "Metadata":
             return dbus.Dictionary(
-                {"mpris:trackid": dbus.ObjectPath(f"{ROOT}/TrackList/1"), "mpris:length": dbus.Int64(180_000_000),
-                 "xesam:title": dbus.String(f"{self.identity} track")}, signature="sv")
+                {
+                    "mpris:trackid": dbus.ObjectPath(f"{ROOT}/TrackList/1"),
+                    "mpris:length": dbus.Int64(180_000_000),
+                    "xesam:title": dbus.String(f"{self.identity} track"),
+                },
+                signature="sv",
+            )
         return CONST[key]
 
     @dbus.service.signal(PROPERTIES, signature="sa{sv}as")
@@ -66,7 +79,13 @@ class Player(dbus.service.Object):
         pass
 
     def changed(self, *keys):
-        self.PropertiesChanged(PLAYER, dbus.Dictionary({key: self.value(key) for key in keys}, signature="sv"), dbus.Array([], signature="s"))
+        self.PropertiesChanged(
+            PLAYER,
+            dbus.Dictionary(
+                {key: self.value(key) for key in keys}, signature="sv"
+            ),
+            dbus.Array([], signature="s"),
+        )
 
     def set(self, status):
         if status != self.status:
@@ -121,9 +140,15 @@ class Player(dbus.service.Object):
         self.calls.append("Previous")
 
 
-ROOT_PROPS = ("CanQuit", "CanRaise", "HasTrackList", "Identity", "DesktopEntry", "SupportedUriSchemes", "SupportedMimeTypes")
-PLAYER_PROPS = ("PlaybackStatus", "LoopStatus", "Rate", "Shuffle", "Metadata", "Volume", "Position", "MinimumRate",
-                "MaximumRate", "CanGoNext", "CanGoPrevious", "CanPlay", "CanPause", "CanSeek", "CanControl")
+ROOT_PROPS = (
+    "CanQuit", "CanRaise", "HasTrackList", "Identity", "DesktopEntry",
+    "SupportedUriSchemes", "SupportedMimeTypes",
+)
+PLAYER_PROPS = (
+    "PlaybackStatus", "LoopStatus", "Rate", "Shuffle", "Metadata",
+    "Volume", "Position", "MinimumRate", "MaximumRate", "CanGoNext",
+    "CanGoPrevious", "CanPlay", "CanPause", "CanSeek", "CanControl",
+)
 
 
 class Manager(dbus.service.Object):

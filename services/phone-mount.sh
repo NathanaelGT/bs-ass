@@ -3,7 +3,8 @@ set -uo pipefail
 
 id=$1
 name=$2
-sftp=(busctl --user call org.kde.kdeconnect "/modules/kdeconnect/devices/$id/sftp" org.kde.kdeconnect.device.sftp)
+sftp=(busctl --user call org.kde.kdeconnect \
+  "/modules/kdeconnect/devices/$id/sftp" org.kde.kdeconnect.device.sftp)
 links=$HOME/Phones/$name
 
 point=$("${sftp[@]}" mountPoint) || exit 1
@@ -28,7 +29,8 @@ while IFS=$'\t' read -r path label; do
   label=${label//\//_}
   wanted[$label]=1
   ln -sfn "$path" "$links/$label"
-done < <(busctl --user -j call org.kde.kdeconnect "/modules/kdeconnect/devices/$id/sftp" org.kde.kdeconnect.device.sftp getDirectories |
+done < <(busctl --user -j call org.kde.kdeconnect \
+  "/modules/kdeconnect/devices/$id/sftp" org.kde.kdeconnect.device.sftp getDirectories |
   jq -r '.data[0] | to_entries[] | [.key, .value.data] | @tsv')
 
 for link in "$links"/*; do

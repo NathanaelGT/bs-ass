@@ -3,6 +3,7 @@ import Quickshell
 import "../theme"
 import "../components"
 import "../services"
+import "base"
 
 PanelBase {
   id: root

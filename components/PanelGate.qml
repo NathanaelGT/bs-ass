@@ -10,7 +10,8 @@ Loader {
 
   readonly property bool requested: Panels.panel === panelKey
   readonly property bool prewarmed: panelKey.length > 0 && Panels.prewarmOn(panelKey)
-  readonly property var modelData: Quickshell.screens.find(s => s.name === Panels.targetScreen) || null
+  readonly property var modelData: Quickshell.screens.find(
+    s => s.name === Panels.targetScreen) || null
   property bool grace: false
   active: requested || grace || prewarmed
 

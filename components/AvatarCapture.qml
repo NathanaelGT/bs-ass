@@ -1,6 +1,7 @@
 import QtQuick
 import "../theme"
 import "../services"
+import "../services/notifications"
 
 Item {
   id: root
@@ -13,7 +14,8 @@ Item {
   height: root.captureSize
 
   function tryCapture() {
-    if (!root.active || captureImage.status !== Image.Ready || String(captureImage.source) !== String(Notifs.avatarCaptureSource)) {
+    if (!root.active || captureImage.status !== Image.Ready
+        || String(captureImage.source) !== String(Notifs.avatarCaptureSource)) {
       return
     }
     Notifs.avatarCaptureReady(Notifs.avatarCaptureRequest, captureImage)

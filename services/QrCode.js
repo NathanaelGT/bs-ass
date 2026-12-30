@@ -20,23 +20,27 @@
 //   Software.
 
 .pragma library
-
 var ECC_FORMAT_BITS = [1, 0, 3, 2]
-
 var ECC_CODEWORDS_PER_BLOCK = [
-  [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
-  [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
-  [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
-  [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+  [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30,
+    30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28,
+    28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+  [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30,
+    30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30,
+    30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
 ]
-
 var NUM_ERROR_CORRECTION_BLOCKS = [
-  [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
-  [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
-  [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
-  [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
+  [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13,
+    14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+  [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23,
+    25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+  [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29,
+    34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+  [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35,
+    37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
 ]
-
 function encode(text, ecc, options) {
   const opts = options ? options : {}
   const minVersion = opts.minVersion ? opts.minVersion : 1
@@ -64,7 +68,6 @@ function encode(text, ecc, options) {
   for (let i = 0; i < bits.length; i++) dataCodewords[i >>> 3] |= bits[i] << (7 - (i & 7))
   return build(version, ecc, dataCodewords, mask)
 }
-
 function build(version, ecc, dataCodewords, msk) {
   const size = version * 4 + 17
   const modules = []
@@ -99,7 +102,6 @@ function build(version, ecc, dataCodewords, msk) {
   drawFormatBits(ctx, msk)
   return { size: size, modules: modules }
 }
-
 function drawFunctionPatterns(ctx) {
   for (let i = 0; i < ctx.size; i++) {
     setFunctionModule(ctx, 6, i, i % 2 === 0)
@@ -112,14 +114,14 @@ function drawFunctionPatterns(ctx) {
   const count = positions.length
   for (let i = 0; i < count; i++) {
     for (let j = 0; j < count; j++) {
-      const corner = (i === 0 && j === 0) || (i === 0 && j === count - 1) || (i === count - 1 && j === 0)
+      const corner = (i === 0 && j === 0) || (i === 0 && j === count - 1) ||
+        (i === count - 1 && j === 0)
       if (!corner) drawAlignmentPattern(ctx, positions[i], positions[j])
     }
   }
   drawFormatBits(ctx, 0)
   drawVersion(ctx)
 }
-
 function drawFormatBits(ctx, mask) {
   const data = ECC_FORMAT_BITS[ctx.ecc] << 3 | mask
   let rem = data
@@ -134,7 +136,6 @@ function drawFormatBits(ctx, mask) {
   for (let i = 8; i < 15; i++) setFunctionModule(ctx, 8, ctx.size - 15 + i, getBit(bits, i))
   setFunctionModule(ctx, 8, ctx.size - 8, true)
 }
-
 function drawVersion(ctx) {
   if (ctx.version < 7) return
   let rem = ctx.version
@@ -148,29 +149,28 @@ function drawVersion(ctx) {
     setFunctionModule(ctx, b, a, color)
   }
 }
-
 function drawFinderPattern(ctx, x, y) {
   for (let dy = -4; dy <= 4; dy++) {
     for (let dx = -4; dx <= 4; dx++) {
       const dist = Math.max(Math.abs(dx), Math.abs(dy))
       const xx = x + dx
       const yy = y + dy
-      if (xx >= 0 && xx < ctx.size && yy >= 0 && yy < ctx.size) setFunctionModule(ctx, xx, yy, dist !== 2 && dist !== 4)
+      const inside = xx >= 0 && xx < ctx.size && yy >= 0 && yy < ctx.size
+      if (inside) setFunctionModule(ctx, xx, yy, dist !== 2 && dist !== 4)
     }
   }
 }
-
 function drawAlignmentPattern(ctx, x, y) {
   for (let dy = -2; dy <= 2; dy++) {
-    for (let dx = -2; dx <= 2; dx++) setFunctionModule(ctx, x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1)
+    for (let dx = -2; dx <= 2; dx++) {
+      setFunctionModule(ctx, x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1)
+    }
   }
 }
-
 function setFunctionModule(ctx, x, y, isDark) {
   ctx.modules[y][x] = isDark
   ctx.isFunction[y][x] = true
 }
-
 function addEccAndInterleave(ctx, data) {
   const version = ctx.version
   const ecc = ctx.ecc
@@ -196,7 +196,6 @@ function addEccAndInterleave(ctx, data) {
   }
   return result
 }
-
 function drawCodewords(ctx, data) {
   let i = 0
   for (let right = ctx.size - 1; right >= 1; right -= 2) {
@@ -214,7 +213,6 @@ function drawCodewords(ctx, data) {
     }
   }
 }
-
 function applyMask(ctx, mask) {
   for (let y = 0; y < ctx.size; y++) {
     for (let x = 0; x < ctx.size; x++) {
@@ -231,7 +229,6 @@ function applyMask(ctx, mask) {
     }
   }
 }
-
 function getPenaltyScore(ctx) {
   let result = 0
   for (let y = 0; y < ctx.size; y++) {
@@ -273,23 +270,31 @@ function getPenaltyScore(ctx) {
   for (let y = 0; y < ctx.size - 1; y++) {
     for (let x = 0; x < ctx.size - 1; x++) {
       const color = ctx.modules[y][x]
-      if (color === ctx.modules[y][x + 1] && color === ctx.modules[y + 1][x] && color === ctx.modules[y + 1][x + 1]) result += 3
+      if (
+        color === ctx.modules[y][x + 1] && color === ctx.modules[y + 1][x] &&
+        color === ctx.modules[y + 1][x + 1]
+      ) result += 3
     }
   }
   let dark = 0
-  for (let y = 0; y < ctx.size; y++) for (let x = 0; x < ctx.size; x++) if (ctx.modules[y][x]) dark++
+  for (let y = 0; y < ctx.size; y++) {
+    for (let x = 0; x < ctx.size; x++) {
+      if (ctx.modules[y][x]) dark++
+    }
+  }
   const total = ctx.size * ctx.size
   const k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1
   result += k * 10
   return result
 }
-
 function finderPenaltyCountPatterns(ctx, runHistory) {
   const n = runHistory[1]
-  const core = n > 0 && runHistory[2] === n && runHistory[3] === n * 3 && runHistory[4] === n && runHistory[5] === n
-  return (core && runHistory[0] >= n * 4 && runHistory[6] >= n ? 1 : 0) + (core && runHistory[6] >= n * 4 && runHistory[0] >= n ? 1 : 0)
+  const core = n > 0 && runHistory[2] === n && runHistory[3] === n * 3 &&
+    runHistory[4] === n && runHistory[5] === n
+  const before = core && runHistory[0] >= n * 4 && runHistory[6] >= n ? 1 : 0
+  const after = core && runHistory[6] >= n * 4 && runHistory[0] >= n ? 1 : 0
+  return before + after
 }
-
 function finderPenaltyTerminateAndCount(ctx, currentRunColor, currentRunLength, runHistory) {
   if (currentRunColor) {
     finderPenaltyAddHistory(ctx, currentRunLength, runHistory)
@@ -299,13 +304,11 @@ function finderPenaltyTerminateAndCount(ctx, currentRunColor, currentRunLength, 
   finderPenaltyAddHistory(ctx, currentRunLength, runHistory)
   return finderPenaltyCountPatterns(ctx, runHistory)
 }
-
 function finderPenaltyAddHistory(ctx, currentRunLength, runHistory) {
   if (runHistory[0] === 0) currentRunLength += ctx.size
   runHistory.pop()
   runHistory.unshift(currentRunLength)
 }
-
 function getAlignmentPatternPositions(version, size) {
   if (version === 1) return []
   const numAlign = Math.floor(version / 7) + 2
@@ -314,7 +317,6 @@ function getAlignmentPatternPositions(version, size) {
   for (let pos = size - 7; result.length < numAlign; pos -= step) result.splice(1, 0, pos)
   return result
 }
-
 function getNumRawDataModules(version) {
   let result = (16 * version + 128) * version + 64
   if (version >= 2) {
@@ -324,11 +326,10 @@ function getNumRawDataModules(version) {
   }
   return result
 }
-
 function getNumDataCodewords(version, ecc) {
-  return Math.floor(getNumRawDataModules(version) / 8) - ECC_CODEWORDS_PER_BLOCK[ecc][version] * NUM_ERROR_CORRECTION_BLOCKS[ecc][version]
+  return Math.floor(getNumRawDataModules(version) / 8) -
+    ECC_CODEWORDS_PER_BLOCK[ecc][version] * NUM_ERROR_CORRECTION_BLOCKS[ecc][version]
 }
-
 function reedSolomonComputeDivisor(degree) {
   const result = []
   for (let i = 0; i < degree - 1; i++) result.push(0)
@@ -343,7 +344,6 @@ function reedSolomonComputeDivisor(degree) {
   }
   return result
 }
-
 function reedSolomonComputeRemainder(data, divisor) {
   const result = []
   for (let i = 0; i < divisor.length; i++) result.push(0)
@@ -354,7 +354,6 @@ function reedSolomonComputeRemainder(data, divisor) {
   }
   return result
 }
-
 function reedSolomonMultiply(x, y) {
   let z = 0
   for (let i = 7; i >= 0; i--) {
@@ -363,15 +362,12 @@ function reedSolomonMultiply(x, y) {
   }
   return z
 }
-
 function appendBits(val, len, out) {
   for (let i = len - 1; i >= 0; i--) out.push((val >>> i) & 1)
 }
-
 function getBit(x, i) {
   return ((x >>> i) & 1) !== 0
 }
-
 function toUtf8(str) {
   const out = []
   for (let i = 0; i < str.length; i++) {

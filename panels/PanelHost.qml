@@ -20,7 +20,10 @@ PanelWindow {
   }
   readonly property var shownPanels: root.loadedPanels.filter(panel => panel.shown === true)
   readonly property int loadedCount: root.loadedPanels.length
-  readonly property bool needed: root.loadedCount > 0 || Panels.barHoverScreen === root.modelData.name || Hypr.focusedScreenName === root.modelData.name
+  readonly property bool needed: (
+    root.loadedCount > 0 || Panels.barHoverScreen === root.modelData.name
+    || Hypr.focusedScreenName === root.modelData.name
+  )
   property bool lingering: false
   property bool opening: false
   property bool recycling: false
@@ -39,7 +42,11 @@ PanelWindow {
 
   screen: modelData
   color: "transparent"
-  visible: root.shownPanels.length > 0 || root.shared && (root.opening || !root.recycling && (root.needed || root.lingering) && !Hypr.fullscreen(root.modelData.name))
+  visible: (
+    root.shownPanels.length > 0
+    || root.shared && (root.opening || !root.recycling && (root.needed || root.lingering)
+      && !Hypr.fullscreen(root.modelData.name))
+  )
 
   anchors {
     top: true
@@ -55,8 +62,15 @@ PanelWindow {
   mask: Region {
     regions: root.shownPanels.map(panel => panel.hostMask)
   }
-  WlrLayershell.layer: root.anyPanel("hostLayer", WlrLayer.Overlay) ? WlrLayer.Overlay : WlrLayer.Top
-  WlrLayershell.keyboardFocus: root.anyPanel("hostKeyboardFocus", WlrKeyboardFocus.Exclusive) ? WlrKeyboardFocus.Exclusive : root.anyPanel("hostKeyboardFocus", WlrKeyboardFocus.OnDemand) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+  WlrLayershell.layer: (
+    root.anyPanel("hostLayer", WlrLayer.Overlay) ? WlrLayer.Overlay : WlrLayer.Top
+  )
+  WlrLayershell.keyboardFocus: (
+    root.anyPanel("hostKeyboardFocus", WlrKeyboardFocus.Exclusive)
+      ? WlrKeyboardFocus.Exclusive
+      : root.anyPanel("hostKeyboardFocus", WlrKeyboardFocus.OnDemand)
+        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+  )
 
   onNeededChanged: {
     root.lingering = true

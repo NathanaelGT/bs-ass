@@ -96,14 +96,20 @@ QtObject {
         onTriggered: watcher.running = true
       }
 
-      command: ["inotifywait", "-m", "-e", "create", "-e", "delete", "-e", "moved_from", "-e", "moved_to", "-e", "close_write", "-e", "attrib", "-e", "delete_self", "-e", "move_self", "-e", "unmount", "--format", "%e/%f", "--", watcher.modelData]
+      command: [
+        "inotifywait", "-m", "-e", "create", "-e", "delete", "-e", "moved_from",
+        "-e", "moved_to", "-e", "close_write", "-e", "attrib", "-e", "delete_self",
+        "-e", "move_self", "-e", "unmount", "--format", "%e/%f", "--",
+        watcher.modelData
+      ]
       running: true
       stdout: SplitParser {
         onRead: data => root.receive(watcher.modelData, data)
       }
       stderr: SplitParser {
         onRead: data => {
-          if (data === "Watches established." && root.lost[watcher.modelData] && !retryTimer.running) {
+          if (data === "Watches established." && root.lost[watcher.modelData]
+            && !retryTimer.running) {
             delete root.lost[watcher.modelData]
             root.markDirty(watcher.modelData)
           }

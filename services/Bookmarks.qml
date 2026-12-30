@@ -166,7 +166,9 @@ Singleton {
     for (let i = 0; i < paths.length; i++) {
       quoted.push(root.quote(paths[i]))
     }
-    const script = "for p in " + quoted.join(" ") + "; do if test -d \"$p\"; then printf '1\\n'; else printf '0\\n'; fi; done"
+    const script = "for p in " + quoted.join(" ") +
+      "; do if test -d \"$p\"; then printf '1\\n'; else printf '0\\n'; " +
+      "fi; done"
     existProc.command = ["bash", "-lc", script]
     existProc.running = true
   }
@@ -190,14 +192,20 @@ Singleton {
       slots: root.paths
     })
     const escaped = data.replace(/'/g, "'\\''")
-    Quickshell.execDetached(["bash", "-lc", "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped + "' > \"" + file + ".$$\" && mv \"" + file + ".$$\" \"" + file + "\""])
+    const command = "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" +
+      escaped + "' > \"" + file + ".$$\" && mv \"" +
+      file + ".$$\" \"" + file + "\""
+    Quickshell.execDetached(["bash", "-lc", command])
   }
 
   Process {
     id: readProc
 
     running: true
-    command: ["bash", "-lc", "test -e " + root.file + " && cat " + root.file + " || printf '__missing__'"]
+    command: [
+      "bash", "-lc",
+      "test -e " + root.file + " && cat " + root.file + " || printf '__missing__'"
+    ]
     stdout: StdioCollector {
       onStreamFinished: {
         if (text.trim() === "__missing__") {

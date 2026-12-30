@@ -17,7 +17,9 @@ Item {
   readonly property real strokeWidth: 2 * u
   readonly property int waves: level <= 0 ? 0 : level <= 0.34 ? 1 : level <= 0.67 ? 2 : 3
   readonly property real overStep: (maxLevel - 1) / 4
-  readonly property int redWaves: Math.round(level * 100) < 101 ? 0 : Math.min(3, 1 + Math.floor((level - 1) / overStep))
+  readonly property int redWaves: Math.round(level * 100) < 101
+    ? 0
+    : Math.min(3, 1 + Math.floor((level - 1) / overStep))
 
   function waveColor(index) {
     if (index > waves) {

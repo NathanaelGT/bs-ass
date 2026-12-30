@@ -3,6 +3,7 @@ import Quickshell
 import "../../theme"
 import "../../components"
 import "../../services"
+import "../../services/notifications"
 
 BarButton {
   id: root
@@ -18,7 +19,8 @@ BarButton {
   Component.onCompleted: TestDriver.register("clockPill", root.screen.name, root)
 
   implicitWidth: root.fullWidth
-  fill: root.merged ? Qt.rgba(Theme.capsuleFill.r, Theme.capsuleFill.g, Theme.capsuleFill.b, 0) : Theme.capsuleFill
+  fill: root.merged ? Qt.rgba(Theme.capsuleFill.r, Theme.capsuleFill.g,
+    Theme.capsuleFill.b, 0) : Theme.capsuleFill
   enabled: !root.merged
   hoverFill: Theme.capsuleHover
   active: Panels.openOn("dashboard", root.screen.name)

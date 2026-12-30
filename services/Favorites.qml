@@ -29,7 +29,12 @@ Singleton {
   function save() {
     const data = JSON.stringify(items)
     const escaped = data.replace(/'/g, "'\\''")
-    Quickshell.execDetached(["bash", "-lc", "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped + "' > " + file])
+    Quickshell.execDetached([
+      "bash",
+      "-lc",
+      "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '"
+        + escaped + "' > " + file
+    ])
   }
 
   Process {

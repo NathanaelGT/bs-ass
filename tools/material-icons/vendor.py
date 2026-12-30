@@ -30,7 +30,9 @@ def language_matches(extension_roots, language_icons):
 
 def main():
     source = os.path.abspath(sys.argv[1])
-    target = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "material-icons"))
+    target = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "assets", "material-icons")
+    )
     theme = json.load(open(os.path.join(source, "dist", "material-icons.json")))
     definitions = theme["iconDefinitions"]
 
@@ -39,7 +41,9 @@ def main():
 
     mapping = {
         "files": {key.lower(): icon_file(name) for key, name in theme["fileNames"].items()},
-        "extensions": {key.lower(): icon_file(name) for key, name in theme["fileExtensions"].items()},
+        "extensions": {
+            key.lower(): icon_file(name) for key, name in theme["fileExtensions"].items()
+        },
         "folders": {key.lower(): icon_file(name) for key, name in theme["folderNames"].items()},
         "file": icon_file(theme["file"]),
         "folder": icon_file(theme["folder"]),
@@ -50,20 +54,34 @@ def main():
         mapping["files"].setdefault(key, icon)
     for key, icon in language_extensions.items():
         mapping["extensions"].setdefault(key, icon)
-    used = set(mapping["files"].values()) | set(mapping["extensions"].values()) | set(mapping["folders"].values())
+    used = (
+        set(mapping["files"].values())
+        | set(mapping["extensions"].values())
+        | set(mapping["folders"].values())
+    )
     used |= {mapping["file"], mapping["folder"]}
 
     shutil.rmtree(target, ignore_errors=True)
     os.makedirs(os.path.join(target, "icons"))
     for icon in sorted(used):
-        shutil.copy(os.path.join(source, "icons", icon + ".svg"), os.path.join(target, "icons", icon + ".svg"))
+        shutil.copy(
+            os.path.join(source, "icons", icon + ".svg"),
+            os.path.join(target, "icons", icon + ".svg"),
+        )
     shutil.copy(os.path.join(source, "LICENSE.txt"), os.path.join(target, "LICENSE.txt"))
 
     with open(os.path.join(target, "mapping.js"), "w") as out:
         out.write(".pragma library\n\n")
         for key in ("files", "extensions", "folders"):
-            out.write("var %s = %s\n\n" % (key, json.dumps(mapping[key], sort_keys=True, separators=(",", ":"))))
-        out.write("var fileIcon = %s\n\nvar folderIcon = %s\n" % (json.dumps(mapping["file"]), json.dumps(mapping["folder"])))
+            payload = json.dumps(
+                mapping[key], sort_keys=True, separators=(",", ":")
+            )
+            out.write("var %s = %s\n\n" % (key, payload))
+        file_icon = json.dumps(mapping["file"])
+        folder_icon = json.dumps(mapping["folder"])
+        out.write(
+            "var fileIcon = %s\n\nvar folderIcon = %s\n" % (file_icon, folder_icon)
+        )
 
 
 main()

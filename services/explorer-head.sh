@@ -40,4 +40,5 @@ find -H "$dir" -mindepth 1 -maxdepth 1 -printf '%Y\t%f\n' 2>/dev/null |
   head -n "$count" |
   cut -f3 |
   sed 's|^|./|' |
-  (cd "$dir" && xargs -r -d '\n' sh -c 'exec find -P "$@" -maxdepth 0 -printf "%y\t%Y\t%l\t%s\t%T@\t%m\t%U\t%G\t%f\n"' sh)
+  (cd "$dir" && xargs -r -d '\n' sh -c \
+    'exec find -P "$@" -maxdepth 0 -printf "%y\t%Y\t%l\t%s\t%T@\t%m\t%U\t%G\t%f\n"' sh)

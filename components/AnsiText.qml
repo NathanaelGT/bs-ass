@@ -3,7 +3,12 @@ import QtQuick
 Item {
   id: root
 
-  readonly property var palette: ["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#cba6f7", "#94e2d5", "#bac2de", "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#cba6f7", "#94e2d5", "#a6adc8"]
+  readonly property var palette: [
+    "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af",
+    "#89b4fa", "#cba6f7", "#94e2d5", "#bac2de",
+    "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af",
+    "#89b4fa", "#cba6f7", "#94e2d5", "#a6adc8"
+  ]
 
   function hexChannel(value) {
     const text = value.toString(16)
@@ -15,13 +20,21 @@ Item {
   }
 
   function parseHex(color) {
-    return [parseInt(color.slice(1, 3), 16), parseInt(color.slice(3, 5), 16), parseInt(color.slice(5, 7), 16)]
+    return [
+      parseInt(color.slice(1, 3), 16),
+      parseInt(color.slice(3, 5), 16),
+      parseInt(color.slice(5, 7), 16)
+    ]
   }
 
   function mixHex(from, to, amount) {
     const a = root.parseHex(from)
     const b = root.parseHex(to)
-    return root.rgbHex(Math.round(a[0] + (b[0] - a[0]) * amount), Math.round(a[1] + (b[1] - a[1]) * amount), Math.round(a[2] + (b[2] - a[2]) * amount))
+    return root.rgbHex(
+      Math.round(a[0] + (b[0] - a[0]) * amount),
+      Math.round(a[1] + (b[1] - a[1]) * amount),
+      Math.round(a[2] + (b[2] - a[2]) * amount)
+    )
   }
 
   function paletteColor(index) {
@@ -35,7 +48,11 @@ Item {
     if (index < 232) {
       const value = index - 16
       const levels = [0, 95, 135, 175, 215, 255]
-      return root.rgbHex(levels[Math.floor(value / 36)], levels[Math.floor(value / 6) % 6], levels[value % 6])
+      return root.rgbHex(
+        levels[Math.floor(value / 36)],
+        levels[Math.floor(value / 6) % 6],
+        levels[value % 6]
+      )
     }
     const gray = 8 + (index - 232) * 10
     return root.rgbHex(gray, gray, gray)
@@ -59,7 +76,11 @@ Item {
     }
     if (mode === 2 && start + 3 < params.length) {
       return {
-        color: root.rgbHex(parseInt(params[start + 1]), parseInt(params[start + 2]), parseInt(params[start + 3])),
+        color: root.rgbHex(
+          parseInt(params[start + 1]),
+          parseInt(params[start + 2]),
+          parseInt(params[start + 3])
+        ),
         next: start + 4
       }
     }

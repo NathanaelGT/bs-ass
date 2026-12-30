@@ -2,6 +2,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "battery"
+import "music"
 
 Singleton {
   id: root
@@ -25,7 +27,8 @@ Singleton {
     return Mpd.state === "play" && Mpd.streamNode !== null
   }
 
-  readonly property bool running: Idle.active && IdleConfig.loaded && IdleConfig.enabled && (IdleConfig.testArm !== null || !mediaHold || LockState.sessionLocked)
+  readonly property bool running: Idle.active && IdleConfig.loaded && IdleConfig.enabled
+    && (IdleConfig.testArm !== null || !mediaHold || LockState.sessionLocked)
 
   function elapsedSeconds() {
     return elapsedMs / 1000
@@ -111,7 +114,9 @@ Singleton {
     const stages = IdleConfig.stages
     for (let i = 0; i < stages.length; i++) {
       const stage = stages[i]
-      if (!stage.enabled || applied[stage.kind] || stage.afterSeconds > elapsed || (stage.kind === "lock" && noLock) || (stage.kind === "suspend" && (caffeine || LockState.stayDark))) {
+      if (!stage.enabled || applied[stage.kind] || stage.afterSeconds > elapsed
+          || (stage.kind === "lock" && noLock)
+          || (stage.kind === "suspend" && (caffeine || LockState.stayDark))) {
         continue
       }
       applyStage(stage.kind)
@@ -119,7 +124,9 @@ Singleton {
   }
 
   function restartBaseline() {
-    elapsedMs = (LockState.sessionLocked ? IdleConfig.lockedStartSeconds : IdleConfig.idleSeconds) * 1000
+    elapsedMs = (LockState.sessionLocked
+      ? IdleConfig.lockedStartSeconds
+      : IdleConfig.idleSeconds) * 1000
     lastTickAt = Date.now()
   }
 

@@ -98,13 +98,19 @@ ListView {
     while (end > start && keys[end] === current[end]) {
       end -= 1
     }
-    if (current[start] === keys[end] && root.sameSlice(keys, current, start, start + 1, end - start)) {
+    if (
+      current[start] === keys[end]
+      && root.sameSlice(keys, current, start, start + 1, end - start)
+    ) {
       return {
         from: start,
         to: end
       }
     }
-    if (current[end] === keys[start] && root.sameSlice(keys, current, start + 1, start, end - start)) {
+    if (
+      current[end] === keys[start]
+      && root.sameSlice(keys, current, start + 1, start, end - start)
+    ) {
       return {
         from: end,
         to: start

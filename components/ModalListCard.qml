@@ -74,7 +74,9 @@ Item {
 
         Column {
           anchors.verticalCenter: parent.verticalCenter
-          width: parent.width - (root.headerIcon.toString().length > 0 ? Math.round(40 * Theme.scale) : 0)
+          width: parent.width - (
+            root.headerIcon.toString().length > 0 ? Math.round(40 * Theme.scale) : 0
+          )
           spacing: Math.round(1 * Theme.scale)
 
           Text {
@@ -167,7 +169,8 @@ Item {
         id: rows
 
         width: parent.width
-        height: Math.max(root.minRows, root.entries.length) * (root.rowHeight + rows.spacing) - rows.spacing
+        height: Math.max(root.minRows, root.entries.length) * (root.rowHeight + rows.spacing)
+          - rows.spacing
         spacing: Math.round(2 * Theme.scale)
 
         Text {
@@ -238,7 +241,9 @@ Item {
 
             Text {
               anchors.left: rowIcon.right
-              anchors.leftMargin: rowIcon.visible ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
+              anchors.leftMargin: (
+                rowIcon.visible ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
+              )
               anchors.right: parent.right
               anchors.rightMargin: Math.round(10 * Theme.scale)
               anchors.verticalCenter: parent.verticalCenter

@@ -19,7 +19,9 @@ Rectangle {
   readonly property bool morphActive: settleTimer.running || baseMorph.morphing
 
   width: parent ? parent.width : 0
-  height: displayed ? (root.bodyHeight > 0 ? root.bodyHeight : Math.round(76 * Theme.scale) + Theme.gap) : 0
+  height: displayed
+    ? (root.bodyHeight > 0 ? root.bodyHeight : Math.round(76 * Theme.scale) + Theme.gap)
+    : 0
   radius: Theme.rowRadius
   color: Theme.surface
   antialiasing: true
@@ -188,7 +190,8 @@ Rectangle {
         MorphText {
           id: dotsMorph
 
-          x: Math.round((parent.width - baseMorph.contentWidth) / 2 + baseMorph.contentWidth + Math.round(4 * Theme.scale))
+          x: Math.round((parent.width - baseMorph.contentWidth) / 2
+            + baseMorph.contentWidth + Math.round(4 * Theme.scale))
           height: baseMorph.implicitHeight
           anchors.verticalCenter: parent.verticalCenter
           visible: root.rolling && !root.morphActive

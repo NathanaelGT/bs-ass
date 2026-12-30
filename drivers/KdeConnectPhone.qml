@@ -76,9 +76,15 @@ Singleton {
       return "<1s"
     }
     const total = Math.round(ms / 1000)
-    const units = [[Math.floor(total / 3600), "h"], [Math.floor(total % 3600 / 60), "m"], [total % 60, "s"]]
+    const units = [
+      [Math.floor(total / 3600), "h"],
+      [Math.floor(total % 3600 / 60), "m"],
+      [total % 60, "s"]
+    ]
     const first = units.findIndex(unit => unit[0] > 0)
-    return units.slice(first, first + 2).filter((unit, index) => index === 0 || unit[0] > 0).map(unit => unit[0] + unit[1]).join(" ")
+    const picked = units.slice(first, first + 2)
+    const visible = picked.filter((unit, index) => index === 0 || unit[0] > 0)
+    return visible.map(unit => unit[0] + unit[1]).join(" ")
   }
 
   function detail(device) {
@@ -90,7 +96,9 @@ Singleton {
     if (!job) {
       return null
     }
-    const amount = root.formatBytes(job.processedBytes || 0) + "/" + root.formatBytes(job.totalBytes || 0)
+    const processed = root.formatBytes(job.processedBytes || 0)
+    const total = root.formatBytes(job.totalBytes || 0)
+    const amount = processed + "/" + total
     return {
       progress: (job.percent || 0) / 100,
       glyph: String(job.title || "").indexOf("Sending") === 0 ? "upload" : "download",
@@ -146,7 +154,11 @@ Singleton {
       phoneId: "",
       text: ""
     }
-    ringProc.command = ["busctl", "--user", "call", "org.kde.kdeconnect", "/modules/kdeconnect/devices/" + device.phoneId + "/findmyphone", "org.kde.kdeconnect.device.findmyphone", "ring"]
+    ringProc.command = [
+      "busctl", "--user", "call", "org.kde.kdeconnect",
+      "/modules/kdeconnect/devices/" + device.phoneId + "/findmyphone",
+      "org.kde.kdeconnect.device.findmyphone", "ring"
+    ]
     ringProc.running = true
     return true
   }
@@ -198,8 +210,17 @@ Singleton {
       imageFile.path = root.stash + "/drop-" + Date.now() + ".png"
       imageFile.setData(imageData)
     }
-    const sent = imageData ? [imageFile.path] : linkTarget === "whatsapp" ? ["whatsapp://send?text=" + encodeURIComponent(urls.join("\n"))] : urls.map(url => /^https?:/i.test(url) ? url.replace(/ /g, "%20") : url)
-    shareProc.command = [Quickshell.shellDir + "/services/phone-send.sh", device.phoneId, imageName].concat(sent)
+    let sent
+    if (imageData) {
+      sent = [imageFile.path]
+    } else if (linkTarget === "whatsapp") {
+      sent = ["whatsapp://send?text=" + encodeURIComponent(urls.join("\n"))]
+    } else {
+      sent = urls.map(url => /^https?:/i.test(url) ? url.replace(/ /g, "%20") : url)
+    }
+    shareProc.command = [
+      Quickshell.shellDir + "/services/phone-send.sh", device.phoneId, imageName
+    ].concat(sent)
     shareProc.running = true
     return true
   }
@@ -305,7 +326,10 @@ Singleton {
         }
       }
       const successes = Object.assign({}, root.successes)
-      for (const busy of ConnectedDevices.phones.filter(p => successes[p.phoneId] && Transfers.jobFor(p.rawName))) {
+      const active = ConnectedDevices.phones.filter(
+        p => successes[p.phoneId] && Transfers.jobFor(p.rawName)
+      )
+      for (const busy of active) {
         delete successes[busy.phoneId]
       }
       if (Object.keys(successes).length !== Object.keys(root.successes).length) {

@@ -2,6 +2,7 @@ import QtQuick
 import "../../theme"
 import "../../components"
 import "../../services"
+import "../../services/music"
 
 BarButton {
   id: root
@@ -19,7 +20,9 @@ BarButton {
     TestDriver.register("musicPill", root.screen.name, root)
   }
 
-  implicitWidth: root.merged ? Math.round(root.mergedSpan) + root.iconOnlyWidth : root.showingTitle ? titleLabel.implicitWidth + icon.implicitWidth + Math.round(26 * Theme.scale) : root.iconOnlyWidth
+  implicitWidth: root.merged ? Math.round(root.mergedSpan) + root.iconOnlyWidth
+    : root.showingTitle ? titleLabel.implicitWidth + icon.implicitWidth
+      + Math.round(26 * Theme.scale) : root.iconOnlyWidth
   active: Panels.openOn("music", root.screen.name)
   onClicked: Panels.toggle("music", root.screen.name)
   onRightClicked: Mpd.toggle(root.screen.name)
@@ -132,7 +135,9 @@ BarButton {
     horizontalAlignment: root.merged ? Text.AlignHCenter : Text.AlignLeft
     visible: root.showingTitle && root.song !== null && root.song.title.length > 0
     opacity: root.titleOpacity
-    text: root.song ? (root.song.title + (root.song.artist && root.song.artist.length > 0 ? " · " + root.song.artist : "")) : ""
+    text: root.song ? (root.song.title
+      + (root.song.artist && root.song.artist.length > 0
+        ? " · " + root.song.artist : "")) : ""
     color: Theme.subtext
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSizeSmall

@@ -2,6 +2,7 @@ import QtQuick
 import "../theme"
 import "../components"
 import "../services"
+import "base"
 
 PanelBase {
   id: root
@@ -19,7 +20,10 @@ PanelBase {
 
   function failAttempt() {
     const flow = Polkit.flow
-    root.errorText = flow && flow.supplementaryMessage !== "" ? flow.supplementaryMessage : "Sorry, that didn't work. Please try again."
+    root.errorText = (
+      flow && flow.supplementaryMessage !== ""
+        ? flow.supplementaryMessage : "Sorry, that didn't work. Please try again."
+    )
     response.text = ""
     fieldBox.failTint = true
     tintTimer.restart()
@@ -158,7 +162,10 @@ PanelBase {
 
     Text {
       width: parent.width
-      visible: text.length > 0 && !(root.errorText !== "" && Polkit.flow && Polkit.flow.supplementaryIsError)
+      visible: (
+        text.length > 0
+        && !(root.errorText !== "" && Polkit.flow && Polkit.flow.supplementaryIsError)
+      )
       text: Polkit.flow ? Polkit.flow.supplementaryMessage : ""
       color: Polkit.flow && Polkit.flow.supplementaryIsError ? Theme.red : Theme.yellow
       font.family: Theme.fontFamily

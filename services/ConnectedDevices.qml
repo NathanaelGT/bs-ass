@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
+import "../bar/widgets"
 
 Singleton {
   id: root
@@ -39,18 +40,26 @@ Singleton {
       if (!device.connected || type === "phone") {
         continue
       }
-      out.push(root.makeDevice("bt:" + device.address, device.name || device.deviceName || device.address, type, device.batteryAvailable ? {
-        pct: Math.round(device.battery * 100),
-        level: "",
-        charging: false
-      } : null, {
-        address: device.address
-      }))
+      out.push(root.makeDevice(
+        "bt:" + device.address,
+        device.name || device.deviceName || device.address,
+        type,
+        device.batteryAvailable ? {
+          pct: Math.round(device.battery * 100),
+          level: "",
+          charging: false
+        } : null,
+        {
+          address: device.address
+        }
+      ))
     }
     for (let i = 0; i < root.scanned.length; i++) {
       const record = root.scanned[i]
       if (record.extra.reachable !== false) {
-        out.push(root.makeDevice(record.key, record.rawName, record.type, record.battery, record.extra))
+        out.push(root.makeDevice(
+          record.key, record.rawName, record.type, record.battery, record.extra
+        ))
       }
     }
     const shown = out.filter(d => !Drivers.hides(d, out))
@@ -61,7 +70,13 @@ Singleton {
     return shown
   }
 
-  readonly property var phones: root.scanned.filter(record => record.extra.phoneId).map(record => root.makeDevice(record.key, record.rawName, record.type, record.battery, record.extra)).sort((a, b) => a.phoneId.localeCompare(b.phoneId))
+  readonly property var phones: {
+    const list = root.scanned.filter(record => record.extra.phoneId)
+    const made = list.map(record => root.makeDevice(
+      record.key, record.rawName, record.type, record.battery, record.extra
+    ))
+    return made.sort((a, b) => a.phoneId.localeCompare(b.phoneId))
+  }
 
   readonly property bool lowBattery: root.devices.some(d => root.isLow(d.battery))
   readonly property bool highBattery: root.devices.some(d => !d.usb && root.isHigh(d.battery))
@@ -191,7 +206,12 @@ Singleton {
     root.aliases = next
     const escaped = JSON.stringify(next).replace(/'/g, "'\\''")
     const file = root.aliasFile
-    Quickshell.execDetached(["bash", "-lc", "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped + "' > \"" + file + ".$$\" && mv \"" + file + ".$$\" \"" + file + "\""])
+    Quickshell.execDetached([
+      "bash",
+      "-lc",
+      "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped
+        + "' > \"" + file + ".$$\" && mv \"" + file + ".$$\" \"" + file + "\""
+    ])
   }
 
   onPanelOpenChanged: if (root.panelOpen) {

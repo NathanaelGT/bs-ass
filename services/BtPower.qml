@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
+import "../bar/widgets"
 
 Singleton {
   id: root
@@ -15,7 +16,10 @@ Singleton {
       root.powered = false
       return
     }
-    readProc.command = ["busctl", "get-property", "org.bluez", root.adapter.dbusPath, "org.bluez.Adapter1", "Powered"]
+    readProc.command = [
+      "busctl", "get-property", "org.bluez", root.adapter.dbusPath,
+      "org.bluez.Adapter1", "Powered"
+    ]
     readProc.running = false
     readProc.running = true
   }
@@ -24,7 +28,10 @@ Singleton {
     if (!root.adapter) {
       return
     }
-    Quickshell.execDetached(["busctl", "set-property", "org.bluez", root.adapter.dbusPath, "org.bluez.Adapter1", "Powered", "b", on ? "true" : "false"])
+    Quickshell.execDetached([
+      "busctl", "set-property", "org.bluez", root.adapter.dbusPath,
+      "org.bluez.Adapter1", "Powered", "b", on ? "true" : "false"
+    ])
   }
 
   onAdapterChanged: root.refresh()
@@ -44,7 +51,12 @@ Singleton {
     id: bluezWatch
 
     running: true
-    command: ["dbus-monitor", "--system", "type='signal',sender='org.bluez',interface='org.freedesktop.DBus.ObjectManager'", "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',arg0='org.bluez.Adapter1'"]
+    command: [
+      "dbus-monitor", "--system",
+      "type='signal',sender='org.bluez',interface='org.freedesktop.DBus.ObjectManager'",
+      "type='signal',interface='org.freedesktop.DBus.Properties'," +
+        "member='PropertiesChanged',arg0='org.bluez.Adapter1'"
+    ]
 
     stdout: SplitParser {
       onRead: line => {

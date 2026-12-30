@@ -132,7 +132,9 @@ Popup {
           anchors.fill: parent
           visible: !entryRow.separator
           radius: Math.round(6 * Theme.scale)
-          color: entryRow.armed ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.3) : entryMouse.containsMouse ? Theme.surfaceHigher : "transparent"
+          color: entryRow.armed
+            ? Qt.rgba(Theme.red.r, Theme.red.g, Theme.red.b, 0.3)
+            : entryMouse.containsMouse ? Theme.surfaceHigher : "transparent"
           antialiasing: true
         }
 

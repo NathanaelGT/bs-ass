@@ -13,7 +13,17 @@
 
 import { spawn, spawnSync } from "node:child_process"
 
-const FFMPEG_COMMON = ["-hide_banner", "-loglevel", "error", "-nostdin", "-f", "mjpeg", "-q:v", "5", "pipe:1"]
+const FFMPEG_COMMON = [
+  "-hide_banner",
+  "-loglevel",
+  "error",
+  "-nostdin",
+  "-f",
+  "mjpeg",
+  "-q:v",
+  "5",
+  "pipe:1",
+]
 
 // Live preview fps sits at 30; the QR decode runs decoupled (every 4th
 // frame, ~7.5 Hz) so the jsQR cost stays a fraction of one core.
@@ -124,7 +134,20 @@ function live() {
     if (stopping) {
       return
     }
-    ff = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-nostdin", ...srcArgs, "-vf", "fps=30,scale=480:-2", ...FFMPEG_COMMON], { stdio: ["ignore", "pipe", "inherit"] })
+    ff = spawn(
+      "ffmpeg",
+      [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        ...srcArgs,
+        "-vf",
+        "fps=30,scale=480:-2",
+        ...FFMPEG_COMMON,
+      ],
+      { stdio: ["ignore", "pipe", "inherit"] }
+    )
     ff.stdout.on("data", reader)
     ff.on("exit", () => {
       if (stopping) {
@@ -160,7 +183,21 @@ if (mode === "--file") {
     emit({ error: "missing-path" })
     process.exit(1)
   }
-  const ff = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-nostdin", "-i", path, "-vf", "scale=480:-2", ...FFMPEG_COMMON], { stdio: ["ignore", "pipe", "inherit"] })
+  const ff = spawn(
+    "ffmpeg",
+    [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-nostdin",
+      "-i",
+      path,
+      "-vf",
+      "scale=480:-2",
+      ...FFMPEG_COMMON,
+    ],
+    { stdio: ["ignore", "pipe", "inherit"] }
+  )
   decodeOneShot(ff, () => ff.kill())
 } else if (mode === "--paste") {
   const type = pasteImageType()
@@ -169,7 +206,21 @@ if (mode === "--file") {
     process.exit(4)
   }
   const wl = spawn("wl-paste", ["--type", type], { stdio: ["ignore", "pipe", "ignore"] })
-  const ff = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-nostdin", "-i", "pipe:0", "-vf", "scale=480:-2", ...FFMPEG_COMMON], { stdio: ["pipe", "pipe", "inherit"] })
+  const ff = spawn(
+    "ffmpeg",
+    [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-nostdin",
+      "-i",
+      "pipe:0",
+      "-vf",
+      "scale=480:-2",
+      ...FFMPEG_COMMON,
+    ],
+    { stdio: ["pipe", "pipe", "inherit"] }
+  )
   wl.stdout.pipe(ff.stdin)
   decodeOneShot(ff, () => {
     wl.kill()

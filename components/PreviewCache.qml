@@ -35,7 +35,8 @@ QtObject {
 
   function get(path, entry) {
     const record = root.records.get(path)
-    if (!record || record.mtime !== root.contentMtime(entry) || record.size !== root.contentSize(entry)) {
+    if (!record || record.mtime !== root.contentMtime(entry)
+      || record.size !== root.contentSize(entry)) {
       root.drop(path)
       root.misses += 1
       return null
@@ -48,7 +49,8 @@ QtObject {
 
   function peek(path, entry) {
     const record = root.records.get(path)
-    return record && record.mtime === root.contentMtime(entry) && record.size === root.contentSize(entry) ? record : null
+    return record && record.mtime === root.contentMtime(entry)
+      && record.size === root.contentSize(entry) ? record : null
   }
 
   function put(path, entry, record) {

@@ -3,6 +3,7 @@ import Quickshell
 import "../theme"
 import "../components"
 import "../services"
+import "base"
 
 PanelBase {
   id: root
@@ -20,7 +21,11 @@ PanelBase {
   readonly property int textGap: Math.round(12 * Theme.scale)
   property int focusRow: 0
   property int keyboardHoldRow: -1
-  readonly property string lockPrefix: IdleEngine.noLock ? "<s><font color=\"" + Theme.subtext + "\">Lock &amp;</font></s> " : "Lock &amp; "
+  readonly property string lockPrefix: (
+    IdleEngine.noLock
+      ? "<s><font color=\"" + Theme.subtext + "\">Lock &amp;</font></s> "
+      : "Lock &amp; "
+  )
 
   readonly property var actions: [
     {
@@ -47,13 +52,21 @@ PanelBase {
       icon: "restart",
       label: "Reboot",
       tint: Theme.yellow,
-      command: ["bash", "-lc", "hyprshutdown -p 'setterm --blank force && systemctl reboot' || notify-send -a opencode -u critical opencode 'Reboot failed'"]
+      command: [
+        "bash", "-lc",
+        "hyprshutdown -p 'setterm --blank force && systemctl reboot'"
+          + " || notify-send -a opencode -u critical opencode 'Reboot failed'"
+      ]
     },
     {
       icon: "shutdown",
       label: "Shutdown",
       tint: Theme.red,
-      command: ["bash", "-lc", "hyprshutdown -p 'setterm --blank force && systemctl poweroff' || notify-send -a opencode -u critical opencode 'Shutdown failed'"]
+      command: [
+        "bash", "-lc",
+        "hyprshutdown -p 'setterm --blank force && systemctl poweroff'"
+          + " || notify-send -a opencode -u critical opencode 'Shutdown failed'"
+      ]
     }
   ]
 

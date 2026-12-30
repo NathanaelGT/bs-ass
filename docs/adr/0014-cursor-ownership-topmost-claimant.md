@@ -16,7 +16,7 @@ pointer, and a bare `MouseArea` claims `Qt.ArrowCursor` by default.
 ## Decision
 
 Nothing full-surface may sit above interactive content. In
-`panels/PanelBase.qml` the press catcher and the wheel catcher stay below
+`panels/base/PanelBase.qml` the press catcher and the wheel catcher stay below
 `headerArea`/`scroller`. Buttons and clickable rows set
 `cursorShape: Qt.PointingHandCursor`; plain `Item` overlays (`overlayArea`,
 `keyCatcher`, `layer.effect`) claim nothing and are safe.

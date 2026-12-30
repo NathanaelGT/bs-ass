@@ -17,7 +17,7 @@ screens.
 `@provider` entries live in `providers/`, one `pragma Singleton` per
 provider; `services/Providers.qml` is the registry (`providers` list +
 `providerForKey`) and holds the shared param engine. Adding a provider is one
-new file plus one registry line — `panels/Launcher.qml` stays
+new file plus one registry line — `panels/launcher/Launcher.qml` stays
 provider-agnostic.
 
 A provider exposes `key`, `name`, `desc`, `logo`, `params`, `errorText` and
@@ -41,5 +41,5 @@ keystroke and skips the "press Enter to look up" state, so it exposes no
 
 ## Consequences
 
-A new provider never touches `panels/Launcher.qml`. Search state resets when
+A new provider never touches `panels/launcher/Launcher.qml`. Search state resets when
 the launcher closes (it lives in the panel instance).

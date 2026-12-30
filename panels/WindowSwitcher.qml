@@ -2,6 +2,7 @@ import QtQuick
 import "../theme"
 import "../components"
 import "../services"
+import "base"
 
 PanelBase {
   id: root
@@ -19,7 +20,11 @@ PanelBase {
     if (!monitor) {
       return []
     }
-    const info = monitor.lastIpcObject && monitor.lastIpcObject.specialWorkspace && monitor.lastIpcObject.specialWorkspace.name ? monitor.lastIpcObject.specialWorkspace : null
+    const info = (
+      monitor.lastIpcObject && monitor.lastIpcObject.specialWorkspace
+        && monitor.lastIpcObject.specialWorkspace.name
+        ? monitor.lastIpcObject.specialWorkspace : null
+    )
     let workspace = null
     if (info) {
       const all = Hypr.workspaces
@@ -105,7 +110,10 @@ PanelBase {
   }
 
   onKeyPressed: event => {
-    const key = event.key >= Qt.Key_Keypad_1 && event.key <= Qt.Key_Keypad_9 ? Qt.Key_1 + (event.key - Qt.Key_Keypad_1) : event.key
+    const key = (
+      event.key >= Qt.Key_Keypad_1 && event.key <= Qt.Key_Keypad_9
+        ? Qt.Key_1 + (event.key - Qt.Key_Keypad_1) : event.key
+    )
     if (key >= Qt.Key_1 && key <= Qt.Key_9) {
       root.activate(key - Qt.Key_1)
     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -159,7 +167,10 @@ PanelBase {
         width: parent.width
         height: Math.round(38 * Theme.scale)
         radius: Math.round(10 * Theme.scale)
-        color: root.selected === entry.index || entryMouse.containsMouse ? Theme.surface : "transparent"
+        color: (
+          root.selected === entry.index || entryMouse.containsMouse
+            ? Theme.surface : "transparent"
+        )
 
         Text {
           anchors.left: parent.left

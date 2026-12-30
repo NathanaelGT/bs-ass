@@ -25,7 +25,8 @@ driver_ready() {
 
 start_shell() {
   local line
-  line=$(sed -n 's/^ *hl\.exec_cmd("\(env .*quickshell\)").*/\1/p' "$HOME/.config/hypr/hyprland/execs.lua" | head -n 1)
+  line=$(sed -n 's/^ *hl\.exec_cmd("\(env .*quickshell\)").*/\1/p' \
+    "$HOME/.config/hypr/hyprland/execs.lua" | head -n 1)
   hyprctl dispatch "hl.dsp.exec_cmd(\"${line:-quickshell} >>$SANDBOX/shell.log 2>&1\")" >/dev/null
   TIMEOUT=15 until_true driver_ready || return 1
   until_true shell setCaffeine true
@@ -102,7 +103,10 @@ actions() {
 }
 
 shell_errors() {
-  grep -E 'TypeError|ReferenceError|Binding loop|Unable to assign|Cannot assign|is not a type|is not installed|Failed to load' "$SANDBOX/shell.log" | grep -vEf "/run/sandbox/known-errors" || true
+  local pattern='TypeError|ReferenceError|Binding loop|Unable to assign'
+  pattern+='|Cannot assign|is not a type|is not installed|Failed to load'
+  grep -E "$pattern" "$SANDBOX/shell.log" \
+    | grep -vEf "/run/sandbox/known-errors" || true
 }
 
 check() {

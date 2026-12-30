@@ -69,7 +69,7 @@ the card-level MouseArea consumed them and `+` silently did nothing. The
 playing track is now visible while browsing: whichever tab you are on, the
 row holding the current song lights up the same way. Any future change to
 card metrics must be applied to both implementations (queue delegate and
-folder track delegate in `panels/MusicPanel.qml`); there is no shared
+folder track delegate in `panels/music/MusicPanel.qml`); there is no shared
 component to change once.
 
 Row behavior on both tabs: single click is inert, double-click plays from

@@ -29,14 +29,16 @@ Rectangle {
 
   readonly property bool hovered: hoverHandler.hovered || mouse.containsMouse
 
-  implicitHeight: capsule ? Theme.capsuleThickness : Theme.barThickness - Math.round(6 * Theme.scale)
+  implicitHeight: capsule ? Theme.capsuleThickness
+    : Theme.barThickness - Math.round(6 * Theme.scale)
   implicitWidth: implicitHeight
   height: implicitHeight
   width: implicitWidth
   radius: Theme.capsuleRadius
   bottomLeftRadius: activeDrain ? radius * (1 - drainSquare) : radius
   bottomRightRadius: bottomLeftRadius
-  color: activeDrain ? restColor : Qt.tint(restColor, Qt.rgba(activeFill.r, activeFill.g, activeFill.b, activeFill.a * activeMix))
+  color: activeDrain ? restColor : Qt.tint(restColor, Qt.rgba(
+    activeFill.r, activeFill.g, activeFill.b, activeFill.a * activeMix))
   border.color: borderColor
   border.width: borderWidth
   antialiasing: true
@@ -107,7 +109,9 @@ Rectangle {
         root.requestPrewarm()
       }
     }
-    onClicked: e => e.button === Qt.LeftButton ? root.clicked() : e.button === Qt.RightButton ? root.rightClicked() : root.middleClicked()
+    onClicked: e => e.button === Qt.LeftButton
+      ? root.clicked()
+      : e.button === Qt.RightButton ? root.rightClicked() : root.middleClicked()
     onWheel: e => {
       const notches = root.takeNotches(e.angleDelta.y)
       for (let i = 0; i < Math.abs(notches); i++) {

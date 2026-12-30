@@ -107,7 +107,9 @@ Singleton {
       return
     }
     root.statusPath = device.usbPath
-    statusProc.command = ["bun", root.helper, device.usbPath + "/input1", "read", root.frame(["89"])]
+    statusProc.command = [
+      "bun", root.helper, device.usbPath + "/input1", "read", root.frame(["89"])
+    ]
     statusProc.running = true
   }
 
@@ -163,8 +165,16 @@ Singleton {
     }
     root.pendingKey = key
     root.error = ""
-    const frames = [["f5"], ["02", root.hex(stage), root.hex(stage)], ["04"].concat(stages.map(root.hex)), ["01", root.hex(interval)], ["fa"]]
-    writeProc.command = ["bun", root.helper, device.usbPath + "/input1", "write"].concat(frames.map(root.frame))
+    const frames = [
+      ["f5"],
+      ["02", root.hex(stage), root.hex(stage)],
+      ["04"].concat(stages.map(root.hex)),
+      ["01", root.hex(interval)],
+      ["fa"]
+    ]
+    writeProc.command = [
+      "bun", root.helper, device.usbPath + "/input1", "write"
+    ].concat(frames.map(root.frame))
     writeProc.running = true
     return true
   }
@@ -187,7 +197,12 @@ Singleton {
       stages: root.stages
     })
     const file = root.stateFile
-    Quickshell.execDetached(["bash", "-lc", "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped + "' > \"" + file + ".$$\" && mv \"" + file + ".$$\" \"" + file + "\""])
+    Quickshell.execDetached([
+      "bash",
+      "-lc",
+      "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped
+        + "' > \"" + file + ".$$\" && mv \"" + file + ".$$\" \"" + file + "\""
+    ])
   }
 
   Process {

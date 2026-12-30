@@ -3,6 +3,7 @@ import Quickshell
 import "../../theme"
 import "../../components"
 import "../../services"
+import "../../services/audio"
 
 BarSection {
   id: root
@@ -15,14 +16,18 @@ BarSection {
 
   onRightClicked: {
     Audio.toggleMute()
-    Osd.show(Audio.muted ? "volume-off" : "volume-3", Math.round(Audio.volume * 100) + "%", Audio.muted ? 0 : Audio.volume, true)
+    Osd.show(Audio.muted ? "volume-off" : "volume-3",
+      Math.round(Audio.volume * 100) + "%",
+      Audio.muted ? 0 : Audio.volume, true)
   }
 
   onMiddleClicked: Quickshell.execDetached(["bash", "-lc", "systemctl --user restart wireplumber"])
 
   onWheeled: delta => {
     Audio.changeVolume(delta > 0 ? 0.05 : -0.05)
-    Osd.show(Audio.muted ? "volume-off" : "volume-3", Math.round(Audio.volume * 100) + "%", Audio.muted ? 0 : Audio.volume, true)
+    Osd.show(Audio.muted ? "volume-off" : "volume-3",
+      Math.round(Audio.volume * 100) + "%",
+      Audio.muted ? 0 : Audio.volume, true)
   }
 
   Item {

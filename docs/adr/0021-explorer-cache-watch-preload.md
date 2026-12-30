@@ -69,7 +69,8 @@ removed on start; they are preloaded like any other file. A PDF's page count
 comes back with page 1, and the pane scrolls through every page, one page per
 pane height (a wheel notch moves one page and always rests on a page edge).
 Later pages are rendered one at a time as the visible page and the two after
-it come into view; their files join the PDF's cache record and go with it. Text previews read only the lines the pane
+it come into view; their files join the PDF's cache record and go with it. Text previews
+read only the lines the pane
 shows plus four (`head` piped through `bat`, each line cut at 400 characters,
 no wrapping), and the pane's height is a whole number of lines with no
 vertical padding. A plain line-number gutter sits beside the highlighted text
@@ -88,8 +89,8 @@ glyphs when it covers no Latin letters. A SQLite database
 `immutable=1` (a live database's unsaved WAL changes are not shown), each with
 its record count (counted within a 3 s budget for the whole file, "…" when it
 runs out) and its columns, primary-key columns in the accent color. Clicking a
-table browses it in the pane (`services/ExplorerTable.qml`, SQL from
-`services/ExplorerTableSql.js`): 25 rows per page through `sqlite3 -json`,
+table browses it in the pane (`services/explorer/ExplorerTable.qml`, SQL from
+`services/explorer/ExplorerTableSql.js`): 25 rows per page through `sqlite3 -json`,
 cells cut at 200 characters, blobs shown as their size, NULL distinct from
 empty text, columns sized to their content up to 240 px and scrolled
 sideways. A header click sorts ascending, descending, then unsorted; the
@@ -124,10 +125,10 @@ preview.
 
 Archives (zip, jar, 7z, rar, tar, iso and gzip/bzip2/xz/zstd tars) stay file
 rows in their folder but preview and open like read-only folders
-(`services/ExplorerArchive.qml`). Each archive is listed once with `bsdtar
+(`services/explorer/ExplorerArchive.qml`). Each archive is listed once with `bsdtar
 -tv` under `LC_ALL=C.UTF-8` (its escapes decoded, `./` and `..` dropped,
 missing parent folders filled in, the last duplicate kept) and re-listed when
-its size or modified time changes; `services/ExplorerDir.qml` serves reads,
+its size or modified time changes; `services/explorer/ExplorerDir.qml` serves reads,
 probes and counts under an archive path from that index, never `find`. The
 machine-readable mtree listing was rejected: it reads every member's data (3×
 slower on a zip) and fails on any encrypted member, while `-tv` lists an
@@ -145,7 +146,8 @@ any file; members over 256 MiB, symlinks and hardlinks show only size and
 date, an encrypted member shows "Encrypted file", and an archive inside an
 archive is previewed as a plain file (not browsable). A symlinked archive is
 judged by its target's size. A damaged archive that bsdtar still reads in
-part (a truncated zip) lists what it could read without an error. Extracted files are deleted when the
+part (a truncated zip) lists what it could read without an error. Extracted files are
+deleted when the
 Explorer closes, and folders left by dead shells on start.
 
 A directory over 20,000 entries is not read in full for the preview column.
@@ -160,7 +162,8 @@ of `/nix/store/.links`, the prefix pass 0.7 s (0.3 s for 100,000 plain
 names). It shows the opening screen in the order the full listing will
 have, which then replaces it without moving the cursor off its name; for the
 preview of an over-20,000 directory it is all that is read. Entering a
-directory whose preview shows such first rows reuses them at once. Other sorts still wait for the full read, and over 20,000 show
+directory whose preview shows such first rows reuses them at once. Other sorts still wait
+for the full read, and over 20,000 show
 a notice until entered. Read results reach the panel by a direct call instead
 of a signal, whose `var` conversion of 100,000 entries cost 0.6 s. The read queue is released when a
 read finishes, not when its sort does, and sort blobs are chunked below Qt's

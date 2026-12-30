@@ -14,7 +14,9 @@ Singleton {
   property string lastPanelScreen: ""
   property string explorerReveal: ""
   property bool deviceDrag: false
-  readonly property string targetScreen: openState.screen.length > 0 ? openState.screen : lastPanelScreen
+  readonly property string targetScreen: openState.screen.length > 0
+    ? openState.screen
+    : lastPanelScreen
   property var prewarmState: ({
       name: ""
     })
@@ -235,7 +237,9 @@ Singleton {
       traySwitchT = 1
     }
     if (!openOn(name, screen)) {
-      const switching = panel !== "" && screenName === screen && !morphExcluded.includes(panel) && !morphExcluded.includes(name)
+      const switching = panel !== "" && screenName === screen
+        && !morphExcluded.includes(panel)
+        && !morphExcluded.includes(name)
       setMorph(switching ? panel : "", switching ? name : "", switching ? screen : "")
     }
     openState = {
@@ -308,7 +312,9 @@ Singleton {
     }
     if (openOn("tray", screen) && trayItem !== null && trayItem !== item && trayScreen === screen) {
       traySwitchAnim.stop()
-      trayPrevItem = root.traySwitching && root.traySwitchT < root.traySwitchClose ? trayPrevItem : trayItem
+      trayPrevItem = root.traySwitching && root.traySwitchT < root.traySwitchClose
+        ? trayPrevItem
+        : trayItem
       traySwitchT = 0
       traySwitchAnim.duration = Math.round(200 * animSlowdown)
       traySwitchAnim.restart()

@@ -19,11 +19,16 @@ awk -v self="${1:-0}" -v priv="$t6" '
   }
   function sup(c) {
     c = tolower(c)
-    return c == "systemd" || c == "init" || c == "sd-pam" || c == "login" || c == "zellij" || c == "tmux" || c == "sudo" || c == "doas" || c == "sshd" || c == "fish" || c == "bash" || c == "zsh" || c == "sh" || c == "dash" || c ~ /^start-hyprland/ || c ~ /^\.?hyprland/ || c ~ /^\.?quickshell/
+    return c == "systemd" || c == "init" || c == "sd-pam" || c == "login" || \
+      c == "zellij" || c == "tmux" || c == "sudo" || c == "doas" || c == "sshd" || \
+      c == "fish" || c == "bash" || c == "zsh" || c == "sh" || c == "dash" || \
+      c ~ /^start-hyprland/ || c ~ /^\.?hyprland/ || c ~ /^\.?quickshell/
   }
   function mach(c) {
     c = tolower(c)
-    return c == "reaper" || c == "steamlaunch" || c == "srt-bwrap" || c == "pv-adverb" || c == "sniper" || c == "soldier" || c == "_v2-entry-point" || c ~ /^pressure-vessel/ || c ~ /^steam-runtime/
+    return c == "reaper" || c == "steamlaunch" || c == "srt-bwrap" || \
+      c == "pv-adverb" || c == "sniper" || c == "soldier" || c == "_v2-entry-point" || \
+      c ~ /^pressure-vessel/ || c ~ /^steam-runtime/
   }
   function launchtop(x,  up, d, hit) {
     d = 0
@@ -236,7 +241,8 @@ awk -v self="${1:-0}" -v priv="$t6" '
         continue
       }
       pri = mach(nm[p]) ? (p + 0 == l ? 0 : -1) : 1
-      if (!(l in brs) || pri > bpri[l] || (pri == bpri[l] && (rs[p] > brs[l] || (rs[p] == brs[l] && tk[p] > btk[l])))) {
+      if (!(l in brs) || pri > bpri[l] || (pri == bpri[l] && (rs[p] > brs[l] || \
+          (rs[p] == brs[l] && tk[p] > btk[l])))) {
         brs[l] = rs[p]
         btk[l] = tk[p]
         bpri[l] = pri
@@ -271,7 +277,8 @@ awk -v self="${1:-0}" -v priv="$t6" '
 if [ -s "$t6" ]; then
   sed -n 's/^D\t//p' "$t6"
 else
-  grep -H -e '^drm-client-id' -e '^drm-engine-' -e '^drm-memory-vram' /proc/[0-9]*/fdinfo/* 2>/dev/null
+  grep -H -e '^drm-client-id' -e '^drm-engine-' -e '^drm-memory-vram' \
+    /proc/[0-9]*/fdinfo/* 2>/dev/null
 fi | awk '
   {
     path = $0
@@ -361,7 +368,9 @@ ss -tinpe state established 2>/dev/null | awk -v priv="$t6" '
 echo "H	$(nproc 2>/dev/null || echo 1)	${up:-0}"
 
 awk -F'\t' '
-  $1 == "C" { nm[$2] = $3; tk[$2] = $4 + 0; rs[$2] = $5 + 0; io[$2] = $6 + 0; ld[$2] = $7 + 0; next }
+  $1 == "C" {
+    nm[$2] = $3; tk[$2] = $4 + 0; rs[$2] = $5 + 0; io[$2] = $6 + 0; ld[$2] = $7 + 0; next
+  }
   $1 == "W" { gn[$2] = $3; gi[$2] = $4; next }
   $1 == "N" { dg[$2] = $3 + 0; next }
   $1 == "V" { dv[$2] = $3 + 0; next }
@@ -370,7 +379,10 @@ awk -F'\t' '
   END {
     for (pid in nm) {
       l = (pid in ld) ? ld[pid] : pid + 0
-      print "P\t" pid "\t" nm[pid] "\t" tk[pid] "\t" rs[pid] "\t" io[pid] "\t" ((pid in dg) ? dg[pid] : -1) "\t" ((pid in dv) ? dv[pid] : -1) "\t" ((pid in ge) ? ge[pid] : -1) "\t" ((pid in gv) ? gv[pid] : -1) "\t" ((pid in nt) ? nt[pid] : -1) "\t" ((l in nm) ? l : pid + 0)
+      print "P\t" pid "\t" nm[pid] "\t" tk[pid] "\t" rs[pid] "\t" io[pid] "\t" \
+        ((pid in dg) ? dg[pid] : -1) "\t" ((pid in dv) ? dv[pid] : -1) "\t" \
+        ((pid in ge) ? ge[pid] : -1) "\t" ((pid in gv) ? gv[pid] : -1) "\t" \
+        ((pid in nt) ? nt[pid] : -1) "\t" ((l in nm) ? l : pid + 0)
     }
     for (pid in gn) {
       print "M\t" pid "\t" gn[pid] "\t" gi[pid]

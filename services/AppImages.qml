@@ -8,7 +8,10 @@ Singleton {
   id: root
 
   readonly property var home: Quickshell.env("HOME")
-  readonly property var platforms: ["linux", "x86", "x64", "x86_64", "amd64", "arm64", "aarch64", "nightly", "appimage", "universal"]
+  readonly property var platforms: [
+    "linux", "x86", "x64", "x86_64", "amd64", "arm64", "aarch64",
+    "nightly", "appimage", "universal"
+  ]
   readonly property string iconDir: root.home + "/.local/state/quickshell/appimage-icons"
   readonly property string iconIndexFile: root.home + "/.local/state/quickshell/appimage-icons.json"
   readonly property string iconScript: Quickshell.shellDir + "/services/appimage-icon.sh"
@@ -184,9 +187,10 @@ Singleton {
     if (statProc.running || root.available.length === 0) {
       return
     }
-    statProc.command = ["stat", "-L", "-c", "%.3Y\t%n", "--"].concat(root.available.map(function (image) {
-      return image.path
-    }))
+    statProc.command = ["stat", "-L", "-c", "%.3Y\t%n", "--"].concat(
+      root.available.map(function (image) {
+        return image.path
+      }))
     statProc.running = true
   }
 
@@ -216,14 +220,20 @@ Singleton {
       return candidate.path === path
     })
     root.resolvingMtime = image ? root.mtimeOf(image) : 0
-    resolveProc.command = ["bash", root.iconScript, path, root.iconDir, root.hashKey(path + root.resolvingMtime)]
+    resolveProc.command = [
+      "bash", root.iconScript, path, root.iconDir,
+      root.hashKey(path + root.resolvingMtime)
+    ]
     resolveProc.running = true
   }
 
   function save() {
     const data = JSON.stringify(root.resolved)
     const escaped = data.replace(/'/g, "'\\''")
-    Quickshell.execDetached(["bash", "-lc", "mkdir -p \"$(dirname " + root.iconIndexFile + ")\"; printf '%s' '" + escaped + "' > " + root.iconIndexFile])
+    Quickshell.execDetached(["bash", "-lc",
+      "mkdir -p \"$(dirname " + root.iconIndexFile
+      + ")\"; printf '%s' '" + escaped + "' > " + root.iconIndexFile
+    ])
   }
 
   onAvailableChanged: if (root.indexLoaded) {
@@ -238,7 +248,13 @@ Singleton {
     id: readProc
 
     running: true
-    command: ["bash", "-lc", "cat " + root.iconIndexFile + " 2>/dev/null || echo '{}'; printf '\\n__FILES__\\n'; ls " + root.iconDir + " 2>/dev/null"]
+    command: [
+      "bash",
+      "-lc",
+      "cat " + root.iconIndexFile
+        + " 2>/dev/null || echo '{}'; printf '\\n__FILES__\\n'; ls "
+        + root.iconDir + " 2>/dev/null"
+    ]
     stdout: StdioCollector {
       onStreamFinished: {
         const marker = text.indexOf("__FILES__")

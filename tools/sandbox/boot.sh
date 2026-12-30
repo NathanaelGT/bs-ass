@@ -25,7 +25,8 @@ bus() {
 }
 
 mocks_ready() {
-  (($(busctl --system list --no-legend | grep -cE '^org\.(bluez|freedesktop\.(NetworkManager|UPower|login1)) ') == 4))
+  (($(busctl --system list --no-legend \
+    | grep -cE '^org\.(bluez|freedesktop\.(NetworkManager|UPower|login1)) ') == 4))
 }
 
 compositor_ready() {
@@ -37,7 +38,10 @@ compositor_ready() {
 }
 
 audio_node() {
-  pw-cli create-node adapter "{ factory.name=support.null-audio-sink node.name=$1 node.description=\"$2\" media.class=$3 audio.position=[FL FR] object.linger=true }"
+  local spec="{ factory.name=support.null-audio-sink node.name=$1"
+  spec+=" node.description=\"$2\" media.class=$3"
+  spec+=" audio.position=[FL FR] object.linger=true }"
+  pw-cli create-node adapter "$spec"
 }
 
 "$python" "$tool/check.py" || fail "isolation check failed"
@@ -60,7 +64,9 @@ mkdir -p /tmp/labwc /tmp/mpd /tmp/music "$HOME/.cache" "$HOME/.local/share/mpd"
 rm -f "$HOME/.local/state/quickshell/notifications.db"*
 sed "s|@HOME@|$HOME|" "$tool/mpd.conf" >/tmp/mpd/mpd.conf
 for track in 1 2 3; do
-  ffmpeg -loglevel error -f lavfi -i "sine=$((track * 220)):d=120" -metadata title="Track $track" -metadata artist="Mock Artist" -metadata album="Mock Album" "/tmp/music/track-$track.flac" &
+  ffmpeg -loglevel error -f lavfi -i "sine=$((track * 220)):d=120" \
+    -metadata title="Track $track" -metadata artist="Mock Artist" \
+    -metadata album="Mock Album" "/tmp/music/track-$track.flac" &
 done
 
 mkdir -p "$HOME"/{Desktop,Documents,Downloads,Music,Pictures}
@@ -69,9 +75,12 @@ printf 'Sample note\n' >"$HOME/Documents/notes.txt"
 printf 'name,count\nfirst,1\nsecond,2\n' >"$HOME/Documents/table.csv"
 ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360 -frames:v 1 "$HOME/Pictures/test card.png" &
 
-WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDER_DRM_DEVICE=$SANDBOX_NODE "$SANDBOX_DEPS/bin/labwc" -C /tmp/labwc >"$SANDBOX/labwc.log" 2>&1 &
+WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 \
+  WLR_RENDER_DRM_DEVICE=$SANDBOX_NODE \
+  "$SANDBOX_DEPS/bin/labwc" -C /tmp/labwc >"$SANDBOX/labwc.log" 2>&1 &
 wait_for test -S "$runtime/wayland-0"
-WAYLAND_DISPLAY=wayland-0 AQ_DRM_DEVICES=$SANDBOX_NODE Hyprland -c "$tool/hyprland.lua" >"$SANDBOX/hyprland.log" 2>&1 &
+WAYLAND_DISPLAY=wayland-0 AQ_DRM_DEVICES=$SANDBOX_NODE \
+  Hyprland -c "$tool/hyprland.lua" >"$SANDBOX/hyprland.log" 2>&1 &
 wait_for compositor_ready
 hyprctl output create headless eDP-1 >/dev/null
 hyprctl output create headless HDMI-A-1 >/dev/null

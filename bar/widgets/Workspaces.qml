@@ -34,7 +34,8 @@ BarButton {
 
   readonly property var monitor: Hypr.monitorFor(root.screen)
   readonly property string focusedAddress: Hypr.activeWindowAddress
-  readonly property int activeWsId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
+  readonly property int activeWsId: monitor && monitor.activeWorkspace
+    ? monitor.activeWorkspace.id : -1
   readonly property string shownSpecial: {
     const info = monitor && monitor.lastIpcObject ? monitor.lastIpcObject.specialWorkspace : null
     return info && info.name ? info.name : ""
@@ -249,7 +250,8 @@ BarButton {
               Image {
                 anchors.fill: parent
                 sourceSize: Qt.size(width, height)
-                source: Quickshell.iconPath(root.iconName(appIcon.modelData), "application-x-executable")
+                source: Quickshell.iconPath(root.iconName(appIcon.modelData),
+                  "application-x-executable")
               }
 
               MouseArea {

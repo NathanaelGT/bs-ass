@@ -3,6 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import "audio"
+import "music"
 
 Singleton {
   id: root
@@ -53,7 +55,11 @@ Singleton {
   }
 
   function pausablePlayers() {
-    return root.players.filter(player => root.playerState(player) === "playing" && player.canPause && !root.isProxy(player) && !root.holds(player.dbusName))
+    return root.players.filter(player =>
+      root.playerState(player) === "playing"
+        && player.canPause
+        && !root.isProxy(player)
+        && !root.holds(player.dbusName))
   }
 
   function holds(key) {

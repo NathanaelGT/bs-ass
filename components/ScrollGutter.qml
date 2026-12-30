@@ -1,5 +1,6 @@
 import QtQuick
 import "../theme"
+import "scroll"
 
 Item {
   id: root

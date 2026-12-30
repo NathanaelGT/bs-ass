@@ -138,19 +138,31 @@ Singleton {
     if (root.busy) {
       return false
     }
-    const frame = ["fe", "dc", "ba", "c4", opcode, "00", root.hex(args.length + 1), "00"].concat(args, ["ef"])
+    const head = [
+      "fe", "dc", "ba", "c4", opcode, "00", root.hex(args.length + 1), "00"
+    ]
+    const frame = head.concat(args, ["ef"])
     root.requestOpcode = opcode
     root.pendingMode = pending
     root.received = []
     root.error = ""
-    linkProc.command = ["bash", "-c", "exec > >(stdbuf -o0 od -An -v -tx1 -w1); exec socat -t2 -T5 - \"SOCKET-CONNECT:31:3:$2,shut-none,connect-timeout=5,retry=20,interval=0.25\" < <(printf '%b' \"$1\")", "_", frame.map(b => "\\x" + b).join(""), root.sockaddr(device.address)]
+    const command = "exec > >(stdbuf -o0 od -An -v -tx1 -w1); exec socat -t2 -T5 - \"" +
+      "SOCKET-CONNECT:31:3:$2,shut-none,connect-timeout=5,retry=20,interval=0.25\" " +
+      "< <(printf '%b' \"$1\")"
+    linkProc.command = [
+      "bash", "-c", command, "_", frame.map(b => "\\x" + b).join(""),
+      root.sockaddr(device.address)
+    ]
     linkProc.running = true
     return true
   }
 
   function replyFrom(bytes) {
     for (let i = 0; i + 7 <= bytes.length; i++) {
-      if (bytes[i] !== "fe" || bytes[i + 1] !== "dc" || bytes[i + 2] !== "ba" || bytes[i + 3] !== "04" || bytes[i + 4] !== root.requestOpcode) {
+      if (
+        bytes[i] !== "fe" || bytes[i + 1] !== "dc" || bytes[i + 2] !== "ba" ||
+        bytes[i + 3] !== "04" || bytes[i + 4] !== root.requestOpcode
+      ) {
         continue
       }
       const length = parseInt(bytes[i + 5] + bytes[i + 6], 16)

@@ -55,7 +55,11 @@ parts = [
             "reachableAddresses": dbus.Array(["192.168.1.9"], signature="s"),
         },
     ),
-    Part(f"{PHONE}/battery", f"{NAME}.device.battery", {"charge": dbus.Int32(78), "isCharging": False}),
+    Part(
+        f"{PHONE}/battery",
+        f"{NAME}.device.battery",
+        {"charge": dbus.Int32(78), "isCharging": False},
+    ),
     Ring(bus, f"{PHONE}/findmyphone"),
 ]
 GLib.MainLoop().run()

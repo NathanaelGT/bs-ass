@@ -8,7 +8,9 @@ Singleton {
   property var seen: ({})
   property real clock: Date.now()
   readonly property int showMs: 60000
-  readonly property bool counting: Object.values(root.seen).some(entry => root.clock - entry.at < root.showMs)
+  readonly property bool counting: Object.values(root.seen).some(
+    entry => root.clock - entry.at < root.showMs
+  )
   readonly property var current: {
     const messages = {}
     for (const device of ConnectedDevices.devices) {

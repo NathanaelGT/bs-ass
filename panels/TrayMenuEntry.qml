@@ -31,7 +31,9 @@ Item {
   readonly property bool hasIcon: !root.separator && entry.icon !== ""
   readonly property bool showIndicator: root.checkable && (root.checked || root.partial)
   readonly property bool showIcon: root.hasIcon && !root.showIndicator
-  readonly property string displayText: root.separator ? "" : String(entry.text).replace(/&(\S)/g, "$1")
+  readonly property string displayText: (
+    root.separator ? "" : String(entry.text).replace(/&(\S)/g, "$1")
+  )
 
   width: parent.width
   height: root.separator ? Math.round(9 * Theme.scale) : root.rowH
@@ -42,8 +44,14 @@ Item {
       text: root.displayText,
       separator: root.separator,
       enabled: root.active,
-      buttonType: root.entry.buttonType === QsMenuButtonType.CheckBox ? "checkbox" : root.entry.buttonType === QsMenuButtonType.RadioButton ? "radio" : "none",
-      checkState: root.entry.checkState === Qt.Checked ? "checked" : root.entry.checkState === Qt.PartiallyChecked ? "partial" : "unchecked",
+      buttonType: (
+        root.entry.buttonType === QsMenuButtonType.CheckBox ? "checkbox"
+          : root.entry.buttonType === QsMenuButtonType.RadioButton ? "radio" : "none"
+      ),
+      checkState: (
+        root.entry.checkState === Qt.Checked ? "checked"
+          : root.entry.checkState === Qt.PartiallyChecked ? "partial" : "unchecked"
+      ),
       hasIcon: root.hasIcon,
       hasChildren: root.submenu,
       expanded: root.expanded
@@ -90,7 +98,10 @@ Item {
 
     Icon {
       anchors.centerIn: parent
-      visible: root.showIndicator && root.entry.buttonType === QsMenuButtonType.CheckBox && !root.partial
+      visible: (
+        root.showIndicator && root.entry.buttonType === QsMenuButtonType.CheckBox
+        && !root.partial
+      )
       name: "check"
       color: Theme.primary
       font.pixelSize: Math.round(14 * Theme.scale)
@@ -106,7 +117,10 @@ Item {
 
     Rectangle {
       anchors.centerIn: parent
-      visible: root.showIndicator && root.entry.buttonType === QsMenuButtonType.RadioButton && !root.partial
+      visible: (
+        root.showIndicator && root.entry.buttonType === QsMenuButtonType.RadioButton
+        && !root.partial
+      )
       width: Math.round(6 * Theme.scale)
       height: width
       radius: width / 2

@@ -254,7 +254,8 @@ Item {
   }
 
   function previewOffset(index) {
-    if (!root.dragging || root.dragFrom < 0 || root.dragTarget < 0 || root.dragFrom === root.dragTarget) {
+    if (!root.dragging || root.dragFrom < 0 || root.dragTarget < 0
+      || root.dragFrom === root.dragTarget) {
       return 0
     }
     const dragged = root.listView.itemAtIndex(root.dragFrom)

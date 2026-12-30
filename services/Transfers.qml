@@ -8,14 +8,20 @@ Singleton {
 
   property var jobs: ({})
   property var client: null
-  readonly property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") + "/quickshell-transfers.sock"
+  readonly property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") +
+    "/quickshell-transfers.sock"
   readonly property bool listening: socketServer.active
 
   signal failed(var job)
   signal succeeded(var job, real elapsedMs)
 
   function matches(job, name) {
-    return job.app === "org.kde.kdeconnect.daemon" && [job.title, job.descriptionValue1, job.descriptionValue2].some(text => String(text || "").indexOf(name) >= 0)
+    if (job.app !== "org.kde.kdeconnect.daemon") {
+      return false
+    }
+    return [job.title, job.descriptionValue1, job.descriptionValue2].some(
+      text => String(text || "").indexOf(name) >= 0
+    )
   }
 
   function jobFor(name) {
@@ -51,7 +57,9 @@ Singleton {
     if (event.event === "end") {
       delete next[event.id]
       if (event.errorCode !== 0 && !job.cancelling) {
-        console.warn("Transfers: job failed", event.app, job.title, event.errorCode, event.errorMessage)
+        console.warn(
+          "Transfers: job failed", event.app, job.title, event.errorCode, event.errorMessage
+        )
         root.failed(job)
       } else if (event.errorCode === 0) {
         root.succeeded(job, Date.now() - job.startedAt)

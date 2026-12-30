@@ -9,9 +9,17 @@ Singleton {
 
   readonly property var workspaces: Hyprland.workspaces ? Hyprland.workspaces.values : []
   readonly property var monitor: Hyprland.focusedMonitor
-  readonly property string focusedScreenName: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
-  readonly property string activeWindowAddress: persisted.windowFocused && Hyprland.activeToplevel ? Hyprland.activeToplevel.address : ""
-  readonly property string focusedWorkspaceName: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.name : ""
+  readonly property string focusedScreenName: (
+    Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+  )
+  readonly property string activeWindowAddress: (
+    persisted.windowFocused && Hyprland.activeToplevel
+      ? Hyprland.activeToplevel.address
+      : ""
+  )
+  readonly property string focusedWorkspaceName: (
+    Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.name : ""
+  )
 
   property var fullscreenMap: ({})
   property var tilelessMap: ({})
@@ -36,7 +44,21 @@ Singleton {
   }
 
   function isStateEvent(name) {
-    return name === "openwindow" || name === "closewindow" || name === "movewindow" || name === "movewindowv2" || name === "workspace" || name === "workspacev2" || name === "changefloatingmode" || name === "fullscreen" || name === "fullscreenstate" || name === "activespecial" || name === "activespecialv2" || name === "minimize" || name === "monitoradded" || name === "monitorremoved" || name === "configreloaded"
+    return name === "openwindow"
+      || name === "closewindow"
+      || name === "movewindow"
+      || name === "movewindowv2"
+      || name === "workspace"
+      || name === "workspacev2"
+      || name === "changefloatingmode"
+      || name === "fullscreen"
+      || name === "fullscreenstate"
+      || name === "activespecial"
+      || name === "activespecialv2"
+      || name === "minimize"
+      || name === "monitoradded"
+      || name === "monitorremoved"
+      || name === "configreloaded"
   }
 
   function recompute() {
@@ -75,7 +97,11 @@ Singleton {
       if (!mon || !mon.name) {
         continue
       }
-      const special = mon.specialWorkspace && mon.specialWorkspace.name ? mon.specialWorkspace.name : ""
+      const special = (
+        mon.specialWorkspace && mon.specialWorkspace.name
+          ? mon.specialWorkspace.name
+          : ""
+      )
       const active = mon.activeWorkspace && mon.activeWorkspace.name ? mon.activeWorkspace.name : ""
       const ws = special || active
       nextSpecial[mon.name] = special
@@ -229,7 +255,10 @@ Singleton {
       if (!client || pids.indexOf(client.pid) < 0) {
         continue
       }
-      if (best === null || (client.focusHistoryID >= 0 && (best.focusHistoryID < 0 || client.focusHistoryID < best.focusHistoryID))) {
+      if (best === null
+        || (client.focusHistoryID >= 0
+          && (best.focusHistoryID < 0
+            || client.focusHistoryID < best.focusHistoryID))) {
         best = client
       }
     }
@@ -255,7 +284,11 @@ Singleton {
 
   function toggleSpecial(name) {
     const bare = name.indexOf("special:") === 0 ? name.slice("special:".length) : name
-    Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.workspace.toggle_special(\"" + bare + "\")"])
+    Quickshell.execDetached([
+      "hyprctl",
+      "dispatch",
+      "hl.dsp.workspace.toggle_special(\"" + bare + "\")"
+    ])
   }
 
   function shellQuote(text) {
@@ -265,7 +298,10 @@ Singleton {
   function launch(argv, workingDirectory) {
     const enter = workingDirectory ? "cd -- " + root.shellQuote(workingDirectory) + " && " : ""
     const line = enter + "exec " + Array.from(argv).map(root.shellQuote).join(" ")
-    const escaped = line.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n").replace(/\r/g, "\\r")
+    const escaped = line.replace(/\\/g, "\\\\")
+      .replace(/"/g, "\\\"")
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r")
     Hyprland.dispatch("hl.dsp.exec_cmd(\"" + escaped + "\")")
   }
 

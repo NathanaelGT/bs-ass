@@ -14,7 +14,8 @@ BarSection {
 
   onClicked: Panels.toggle("network", root.screen.name)
   onRightClicked: Networking.wifiEnabled = !Networking.wifiEnabled
-  onMiddleClicked: Quickshell.execDetached(["bash", "-lc", "nmcli networking off; sleep 0.5; nmcli networking on"])
+  onMiddleClicked: Quickshell.execDetached(["bash", "-lc",
+    "nmcli networking off; sleep 0.5; nmcli networking on"])
 
   readonly property bool enabled: Networking.wifiEnabled
   readonly property int connectivity: Networking.connectivity

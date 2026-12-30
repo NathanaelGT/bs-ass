@@ -52,7 +52,9 @@ Singleton {
   }
 
   function runSpeedtest(pinned) {
-    speedProc.command = ["speedtest", "-f", "jsonl", "--progress-update-interval=100"].concat(pinned && root.serverId > 0 ? ["-s", String(root.serverId)] : []).concat(root.iface !== "" ? ["-I", root.iface] : [])
+    speedProc.command = ["speedtest", "-f", "jsonl", "--progress-update-interval=100"].concat(
+      pinned && root.serverId > 0 ? ["-s", String(root.serverId)] : []
+    ).concat(root.iface !== "" ? ["-I", root.iface] : [])
     root.pinnedRun = pinned && root.serverId > 0
     speedProc.running = true
     speedWatchdog.restart()
@@ -93,7 +95,11 @@ Singleton {
       baseline: root.baseline
     })
     const escaped = data.replace(/'/g, "'\\''")
-    Quickshell.execDetached(["bash", "-lc", "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped + "' > " + file])
+    Quickshell.execDetached([
+      "bash",
+      "-lc",
+      "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped + "' > " + file
+    ])
   }
 
   function toggle(name, iface) {
@@ -162,7 +168,8 @@ Singleton {
       return
     }
     const failed = code !== 0 && root.down < 0 && root.up < 0
-    const suspect = code === 0 && root.baseline > 0 && root.down >= 0 && root.down < root.baseline * 0.7
+    const suspect = code === 0 && root.baseline > 0 && root.down >= 0
+      && root.down < root.baseline * 0.7
     if (root.pinnedRun && !root.retried && (failed || suspect)) {
       root.retried = true
       root.pinnedRun = false

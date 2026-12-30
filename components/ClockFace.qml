@@ -5,8 +5,10 @@ import "../services"
 Item {
   id: root
 
-  readonly property real contentWidth: dateMetrics.advanceWidth + spaceMetrics.advanceWidth * 3 + timeSlotWidth + witaMetrics.width
-  readonly property int timeSlotWidth: Math.max(Math.round(timeMetrics.advanceWidth), Math.round(spaceMetrics.advanceWidth))
+  readonly property real contentWidth: dateMetrics.advanceWidth
+    + spaceMetrics.advanceWidth * 3 + timeSlotWidth + witaMetrics.width
+  readonly property int timeSlotWidth: Math.max(
+    Math.round(timeMetrics.advanceWidth), Math.round(spaceMetrics.advanceWidth))
 
   implicitWidth: contentWidth
   implicitHeight: row.implicitHeight

@@ -231,7 +231,8 @@ Item {
     focus: LockState.stayDark
 
     Keys.onPressed: event => {
-      if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && (event.modifiers & Qt.AltModifier)) {
+      if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+          && (event.modifiers & Qt.AltModifier)) {
         LockState.wakeScreen()
       }
       event.accepted = true

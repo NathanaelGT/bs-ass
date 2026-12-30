@@ -12,7 +12,7 @@ timing), and each drift is a separate bug.
 
 ## Decision
 
-All ten menus are built on `panels/PanelBase.qml` (card + Flickable + wheel
+All ten menus are built on `panels/base/PanelBase.qml` (card + Flickable + wheel
 scroll + slide). Its knobs: `attached` (concave vs floating rounded, and
 hides the bar when a floating one opens), `pillWell` (a Well panel: the card
 is a bordered `Theme.panelWell` inner card poured from the capsule/pill rect

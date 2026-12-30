@@ -56,7 +56,8 @@ Rectangle {
 
   visible: false
   width: Theme.dropdownWidth
-  height: Math.min(Math.max(column.implicitHeight + Math.round(8 * Theme.scale), Theme.dropdownRowHeight), maxHeight)
+  height: Math.min(Math.max(
+    column.implicitHeight + Math.round(8 * Theme.scale), Theme.dropdownRowHeight), maxHeight)
   color: Theme.surfaceHigh
   radius: Theme.rowRadius
   border.width: 1
@@ -99,7 +100,8 @@ Rectangle {
           required property var modelData
           required property int index
 
-          readonly property bool selected: Providers.valueOf(optionRow.modelData) === root.currentValue
+          readonly property bool selected: (
+            Providers.valueOf(optionRow.modelData) === root.currentValue)
 
           width: column.width
           height: Theme.dropdownRowHeight
@@ -107,7 +109,8 @@ Rectangle {
           Rectangle {
             anchors.fill: parent
             radius: Theme.rowRadius
-            color: optionRow.index === root.currentIndex ? Theme.surfaceHigher : (optionRow.selected ? Theme.dropdownValueFill : "transparent")
+            color: optionRow.index === root.currentIndex ? Theme.surfaceHigher
+              : (optionRow.selected ? Theme.dropdownValueFill : "transparent")
             antialiasing: true
           }
 
@@ -134,7 +137,9 @@ Rectangle {
             anchors.right: parent.right
             anchors.rightMargin: Math.round(8 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
-            text: optionCode.visible ? root.optionText(optionRow.modelData) : Providers.labelOf(optionRow.modelData)
+            text: optionCode.visible
+              ? root.optionText(optionRow.modelData)
+              : Providers.labelOf(optionRow.modelData)
             color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall

@@ -18,11 +18,18 @@ Singleton {
   }
 
   function grab(geometry, output) {
-    run("mkdir -p " + directory + "; f=" + directory + "/$(date +%Y%m%d-%H%M%S).png; grim " + target(geometry, output) + " \"$f\" && wl-copy < \"$f\"")
+    run("mkdir -p " + directory
+      + "; f=" + directory
+      + "/$(date +%Y%m%d-%H%M%S).png; grim "
+      + target(geometry, output)
+      + " \"$f\" && wl-copy < \"$f\"")
   }
 
   function region() {
-    run("mkdir -p " + directory + "; g=$(slurp) || exit 0; f=" + directory + "/$(date +%Y%m%d-%H%M%S).png; grim -g \"$g\" \"$f\" && wl-copy < \"$f\"")
+    run("mkdir -p " + directory
+      + "; g=$(slurp) || exit 0; f=" + directory
+      + "/$(date +%Y%m%d-%H%M%S).png; grim -g \"$g\" \"$f\""
+      + " && wl-copy < \"$f\"")
   }
 
   function activeWindow() {
@@ -38,7 +45,14 @@ Singleton {
   }
 
   function annotate() {
-    Hypr.launch(["bash", "-lc", "f=$(ls -t " + directory + "/*.png 2>/dev/null | head -1); [ -n \"$f\" ] && satty --filename \"$f\" --output-filename \"$f\" --copy-command wl-copy --early-exit"], "")
+    Hypr.launch([
+      "bash",
+      "-lc",
+      "f=$(ls -t " + directory
+        + "/*.png 2>/dev/null | head -1); [ -n \"$f\" ]"
+        + " && satty --filename \"$f\" --output-filename \"$f\""
+        + " --copy-command wl-copy --early-exit"
+    ], "")
   }
 
   function run(script) {

@@ -168,7 +168,8 @@ Rectangle {
     anchors.left: parent.left
     anchors.leftMargin: Theme.chipPadX
     anchors.verticalCenter: parent.verticalCenter
-    width: nameLabel.implicitWidth + valueBody.width + (root.hasError() ? errorLabel.implicitWidth + Math.round(4 * Theme.scale) : 0)
+    width: nameLabel.implicitWidth + valueBody.width
+      + (root.hasError() ? errorLabel.implicitWidth + Math.round(4 * Theme.scale) : 0)
     height: parent.height
 
     Text {
@@ -176,7 +177,9 @@ Rectangle {
 
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
-      text: (root.param && root.param.label ? root.param.label : (root.param ? root.param.key : "")) + (root.isRequired() ? "*" : "") + ":"
+      text: (root.param && root.param.label
+        ? root.param.label : (root.param ? root.param.key : ""))
+        + (root.isRequired() ? "*" : "") + ":"
       color: root.nameColor()
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontSizeSmall

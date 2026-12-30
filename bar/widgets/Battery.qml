@@ -19,12 +19,15 @@ BarSection {
 
   readonly property var device: UPower.displayDevice
   readonly property real pct: device ? device.percentage : 1
-  readonly property bool charging: device ? (device.state === UPowerDeviceState.Charging || device.state === UPowerDeviceState.FullyCharged) : false
-  readonly property bool full: device ? (device.state === UPowerDeviceState.FullyCharged || pct >= 0.995) : true
+  readonly property bool charging: device ? (device.state === UPowerDeviceState.Charging
+    || device.state === UPowerDeviceState.FullyCharged) : false
+  readonly property bool full: device ? (device.state === UPowerDeviceState.FullyCharged
+    || pct >= 0.995) : true
 
   visible: device !== null && device.isPresent
 
-  readonly property color tint: charging ? Theme.green : pct <= 0.15 ? Theme.red : pct <= 0.3 ? Theme.yellow : Theme.text
+  readonly property color tint: charging ? Theme.green
+    : pct <= 0.15 ? Theme.red : pct <= 0.3 ? Theme.yellow : Theme.text
 
   function formatTime(seconds) {
     if (!seconds || seconds <= 0) {
@@ -63,7 +66,9 @@ BarSection {
       anchors.left: icon.right
       anchors.leftMargin: content.textGap
       visible: text.length > 0
-      text: root.charging ? root.formatTime(root.device ? root.device.timeToFull : 0) : root.formatTime(root.device ? root.device.timeToEmpty : 0)
+      text: root.charging
+        ? root.formatTime(root.device ? root.device.timeToFull : 0)
+        : root.formatTime(root.device ? root.device.timeToEmpty : 0)
       color: Theme.subtext
       font.family: Theme.fontFamily
       font.pixelSize: Theme.fontSizeSmall

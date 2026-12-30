@@ -3,6 +3,8 @@ import Quickshell
 import "../theme"
 import "../components"
 import "../services"
+import "../services/audio"
+import "audio"
 
 Rectangle {
   id: root
@@ -54,14 +56,7 @@ Rectangle {
   }
 
   function streamKids() {
-    const out = []
-    const kids = rowList.contentItem.children
-    for (let i = 0; i < kids.length; i++) {
-      if (kids[i] && kids[i].objectName === "streamRow") {
-        out.push(kids[i])
-      }
-    }
-    return out
+    return rowView.streamKids()
   }
 
   function refreshPercentEditor() {
@@ -197,7 +192,9 @@ Rectangle {
     }
     return false
   }
-  readonly property bool hasStreams: root.group ? (root.group.inputs.length + root.group.outputs.length) > 0 : false
+  readonly property bool hasStreams: root.group
+    ? (root.group.inputs.length + root.group.outputs.length) > 0
+    : false
   readonly property bool hasContent: root.hasStreams
   readonly property bool hasPinned: {
     if (root.group && Pins.isAppPinned(root.group.name)) {
@@ -273,8 +270,13 @@ Rectangle {
   }
 
   width: parent ? parent.width : 0
-  height: ((root.expanded || root.hasPinned || root.liveActive) && root.hasContent) || (root.appPinned && root.sectionVisible && !root.hasContent) ? column.implicitHeight + Math.round(16 * Theme.scale) : 0
-  opacity: (((root.expanded || root.hasPinned || root.liveActive) && root.hasContent) || (root.appPinned && root.sectionVisible && !root.hasContent) ? 1 : 0) * (root.dragging || root.settling ? 0.5 : 1)
+  height: ((root.expanded || root.hasPinned || root.liveActive) && root.hasContent)
+    || (root.appPinned && root.sectionVisible && !root.hasContent)
+    ? column.implicitHeight + Math.round(16 * Theme.scale)
+    : 0
+  opacity: (((root.expanded || root.hasPinned || root.liveActive) && root.hasContent)
+    || (root.appPinned && root.sectionVisible && !root.hasContent)
+    ? 1 : 0) * (root.dragging || root.settling ? 0.5 : 1)
   layer.enabled: root.dragging || root.settling
   radius: Theme.rowRadius
   color: Theme.surface
@@ -323,258 +325,48 @@ Rectangle {
     anchors.topMargin: Math.round(8 * Theme.scale)
     spacing: 0
 
-    Item {
-      width: parent.width
-      height: header.implicitHeight + Math.round(6 * Theme.scale)
-
-      Row {
-        id: header
-
-        anchors.left: parent.left
-        anchors.right: grip.left
-        anchors.rightMargin: Math.round(4 * Theme.scale)
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(6 * Theme.scale)
-
-        Image {
-          anchors.verticalCenter: parent.verticalCenter
-          width: Math.round(20 * Theme.scale)
-          height: width
-          sourceSize: Qt.size(width, height)
-          source: Quickshell.iconPath(root.group ? root.group.icon : "", "application-x-executable")
-        }
-
-        Text {
-          anchors.verticalCenter: parent.verticalCenter
-          text: root.group ? root.group.name : ""
-          color: Theme.text
-          font.family: Theme.fontFamily
-          font.pixelSize: Theme.fontSize
-          font.bold: true
-        }
-
-        Rectangle {
-          anchors.verticalCenter: parent.verticalCenter
-          width: badge.implicitWidth + Math.round(10 * Theme.scale)
-          height: Math.round(16 * Theme.scale)
-          radius: height / 2
-          color: Theme.surfaceHigh
-          antialiasing: true
-
-          Text {
-            id: badge
-
-            anchors.centerIn: parent
-            text: root.group ? root.group.badge : ""
-            color: Theme.subtext
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
-          }
-        }
-      }
-
-      Rectangle {
-        id: grip
-
-        anchors.right: pinButton.left
-        anchors.rightMargin: Math.round(2 * Theme.scale)
-        anchors.verticalCenter: parent.verticalCenter
-        width: Math.round(20 * Theme.scale)
-        height: width
-        radius: width / 2
-        color: gripMouse.containsMouse ? Theme.surfaceHigh : "transparent"
-        antialiasing: true
-        opacity: root.appPinned && root.sectionVisible ? 1 : 0
-
-        Behavior on opacity {
-          NumberAnimation {
-            duration: 160
-            easing.type: Easing.OutCubic
-          }
-        }
-
-        Icon {
-          anchors.centerIn: parent
-          name: "grip-vertical"
-          color: root.dragging ? Theme.primary : Theme.overlay
-          font.pixelSize: Theme.iconSize
-        }
-
-        MouseArea {
-          id: gripMouse
-
-          anchors.fill: parent
-          enabled: root.appPinned && root.sectionVisible
-          hoverEnabled: true
-          cursorShape: Qt.OpenHandCursor
-          acceptedButtons: Qt.LeftButton | Qt.RightButton
-          preventStealing: true
-          onPressed: mouse => {
-            if (mouse.button === Qt.RightButton) {
-              root.dragCancelled()
-              return
-            }
-            root.dragStarted(root.dragKey, gripMouse.mapToItem(null, mouse.x, mouse.y).y)
-          }
-          onPositionChanged: mouse => root.dragMoved(gripMouse.mapToItem(null, mouse.x, mouse.y).y)
-          onReleased: mouse => {
-            if (mouse.button === Qt.LeftButton) {
-              root.dragEnded()
-            }
-          }
-          onCanceled: root.dragCancelled()
-        }
-      }
-
-      IconButton {
-        id: pinButton
-
-        anchors.right: expandButton.left
-        anchors.rightMargin: Math.round(2 * Theme.scale)
-        anchors.verticalCenter: parent.verticalCenter
-        size: Math.round(20 * Theme.scale)
-        name: root.appPinned ? "pin-filled" : "pin"
-        iconColor: root.appPinned ? Theme.primary : Theme.overlay
-        opacity: root.sectionVisible ? 1 : 0
-        enabled: root.sectionVisible
-        onClicked: root.appPinToggled()
-
-        Behavior on opacity {
-          NumberAnimation {
-            duration: 160
-            easing.type: Easing.OutCubic
-          }
-        }
-      }
-
-      IconButton {
-        id: expandButton
-
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        size: Math.round(20 * Theme.scale)
-        name: root.expanded ? "chevron-up" : "chevron-down"
-        iconColor: Theme.overlay
-        onClicked: root.toggleExpanded()
-      }
+    AudioAppGroupHeader {
+      group: root.group
+      expanded: root.expanded
+      appPinned: root.appPinned
+      sectionVisible: root.sectionVisible
+      dragging: root.dragging
+      dragKey: root.dragKey
+      onToggleExpanded: root.toggleExpanded()
+      onAppPinToggled: root.appPinToggled()
+      onDragStarted: (key, sceneY) => root.dragStarted(key, sceneY)
+      onDragMoved: sceneY => root.dragMoved(sceneY)
+      onDragEnded: root.dragEnded()
+      onDragCancelled: root.dragCancelled()
     }
 
-    Item {
-      width: column.width
-      height: rowList.contentHeight
+    AudioAppGroupRowList {
+      id: rowView
 
-      ListView {
-        id: rowList
-
-        anchors.fill: parent
-        interactive: false
-        focus: false
-        clip: true
-        model: rowModel
-        cacheBuffer: 100000
-        move: Transition {
-          enabled: root.animate
-          NumberAnimation {
-            property: "y"
-            duration: 220
-            easing.type: Easing.OutCubic
-          }
+      model: rowModel
+      group: root.group
+      animate: root.animate
+      expanded: root.expanded
+      sectionVisible: root.sectionVisible
+      waveActive: root.waveActive
+      routeStream: root.routeStream
+      targetFor: root.targetFor
+      anyInputShown: root.anyInputShown
+      anyOutputShown: root.anyOutputShown
+      maxVolume: root.maxVolume
+      liveNode: viewKey => root.liveNode(viewKey)
+      streamRowShown: (key, node) => root.streamRowShown(key, node)
+      hasStreamAfter: key => root.hasStreamAfter(key)
+      onPinToggled: key => root.pinToggled(key)
+      onRoutePressed: (key, node, anchor) => root.routePressed(key, node, anchor)
+      onWheeled: (node, angleDelta) => root.wheeled(node, angleDelta)
+      onPercentEditingChanged: editor => {
+        if (editor) {
+          root.activePercentEditor = editor
+        } else {
+          root.refreshPercentEditor()
         }
-        displaced: Transition {
-          enabled: root.animate
-          NumberAnimation {
-            property: "y"
-            duration: 220
-            easing.type: Easing.OutCubic
-          }
-        }
-
-        delegate: Item {
-          id: rowItem
-
-          objectName: "streamRow"
-
-          required property string viewKey
-          required property string rowKey
-          required property string kind
-          required property string label
-          required property bool separator
-
-          readonly property var node: root.liveNode(viewKey)
-
-          readonly property bool pinned: !separator && Pins.isStreamPinned(rowKey)
-          readonly property bool shown: separator ? (root.anyInputShown && root.anyOutputShown) : root.streamRowShown(rowKey, node)
-          readonly property bool showDivider: !separator && shown && root.hasStreamAfter(rowKey)
-          readonly property var streamEditor: streamRow.percentEditor
-
-          width: rowList.width
-          height: shown ? (separator ? Math.round(1 * Theme.scale) : streamRow.implicitHeight) + Math.round(12 * Theme.scale) : 0
-          opacity: shown ? 1 : 0
-          clip: true
-
-          Behavior on height {
-            enabled: root.animate
-            NumberAnimation {
-              duration: 220
-              easing.type: Easing.OutCubic
-            }
-          }
-          Behavior on opacity {
-            enabled: root.animate
-            NumberAnimation {
-              duration: 160
-              easing.type: Easing.OutCubic
-            }
-          }
-
-          Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            height: Math.round(1 * Theme.scale)
-            visible: rowItem.separator
-            color: Theme.surfaceHigh
-          }
-
-          Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.round(2 * Theme.scale)
-            height: Math.round(1 * Theme.scale)
-            visible: rowItem.showDivider
-            color: Theme.surfaceHigh
-          }
-
-          AppStreamRow {
-            id: streamRow
-
-            visible: !rowItem.separator
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            node: rowItem.node
-            kind: rowItem.kind
-            label: rowItem.label
-            target: root.targetFor ? root.targetFor(rowItem.node) : "Default"
-            pinned: rowItem.pinned
-            pinVisible: root.sectionVisible || root.expanded
-            open: root.routeStream === rowItem.node
-            active: Audio.streamActive(rowItem.node)
-            waveActive: root.waveActive && rowItem.shown
-            maxVolume: root.maxVolume
-            onPinToggled: root.pinToggled(rowItem.rowKey)
-            onRoutePressed: anchor => root.routePressed(rowItem.rowKey, rowItem.node, anchor)
-            onWheeled: angleDelta => root.wheeled(rowItem.node, angleDelta)
-            onPercentEditing: editor => {
-              if (editor) {
-                root.activePercentEditor = editor
-              } else {
-                root.refreshPercentEditor()
-              }
-              root.percentEditing(root.activePercentEditor)
-            }
-          }
-        }
+        root.percentEditing(root.activePercentEditor)
       }
     }
   }

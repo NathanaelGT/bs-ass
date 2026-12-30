@@ -1,6 +1,9 @@
 pragma Singleton
 import Quickshell
-import "../providers"
+import "../providers/kbbi"
+import "../providers/onelook"
+import "../providers/translate"
+import "../providers/unit"
 
 Singleton {
   id: root
@@ -122,7 +125,9 @@ Singleton {
         return String(item.label)
       }
       if (item.name !== undefined) {
-        return item.name.length > 0 ? String(item.value) + " - " + String(item.name) : String(item.value)
+        return item.name.length > 0
+          ? String(item.value) + " - " + String(item.name)
+          : String(item.value)
       }
       return String(item.value)
     }

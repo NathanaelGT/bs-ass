@@ -18,7 +18,9 @@ Singleton {
     if (!node) {
       return ""
     }
-    return aliasFor(node.name) || (node.description && node.description.length > 0 ? node.description : node.name)
+    return aliasFor(node.name)
+      || (node.description && node.description.length > 0
+        ? node.description : node.name)
   }
 
   function setAlias(key, value) {
@@ -38,7 +40,14 @@ Singleton {
   function save() {
     const data = JSON.stringify(names)
     const escaped = data.replace(/'/g, "'\\''")
-    Quickshell.execDetached(["bash", "-lc", "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '" + escaped + "' > \"" + file + ".$$\" && mv \"" + file + ".$$\" \"" + file + "\""])
+    Quickshell.execDetached([
+      "bash",
+      "-lc",
+      "mkdir -p \"$(dirname " + file + ")\"; printf '%s' '"
+        + escaped
+        + "' > \"" + file + ".$$\" && mv \"" + file + ".$$\" \"" + file
+        + "\""
+    ])
   }
 
   Process {

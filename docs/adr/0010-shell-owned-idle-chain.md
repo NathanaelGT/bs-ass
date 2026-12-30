@@ -12,7 +12,7 @@ carried an older shape of the idea — brightnessctl dim at 150 s, DPMS off at
 listener model has no notion of reversion: it cannot remember which stages
 fired, restore per-monitor pre-dim brightness, or gate one stage on another.
 Meanwhile the shell already owned every ingredient: the `setIdle` IPC waited
-for a real source, `services/Brightness.qml` drives both the internal panel
+for a real source, `services/battery/Brightness.qml` drives both the internal panel
 (brightnessctl) and the external monitor (ddcutil VCP 10), the lock is
 shell-owned (docs/adr/0007), and suspend goes through
 `LockState.lockAndSuspend()`. Quickshell 0.3.2 ships an `IdleMonitor`

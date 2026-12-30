@@ -14,7 +14,10 @@ Item {
   readonly property int hairlineInset: Math.round(6 * Theme.scale)
   readonly property int hairlineWidth: Math.round(1 * Theme.scale)
   readonly property int drainInset: Math.round(1 * Theme.scale)
-  readonly property bool sectionActive: root.screen !== undefined && root.screen !== null && Panels.trayScreen === root.screen.name && (Panels.openOn("tray", root.screen.name) || Panels.isClosing(root.screen.name))
+  readonly property bool sectionActive: root.screen !== undefined
+    && root.screen !== null && Panels.trayScreen === root.screen.name
+    && (Panels.openOn("tray", root.screen.name)
+      || Panels.isClosing(root.screen.name))
   readonly property color restColor: Theme.capsuleFill
 
   implicitWidth: content.implicitWidth + Theme.capsuleThickness - root.iconSize
@@ -57,10 +60,13 @@ Item {
 
   readonly property int openIndex: root.indexOf(Panels.trayItem)
   readonly property int prevIndex: root.indexOf(Panels.trayPrevItem)
-  readonly property int shownIndex: Panels.traySwitching && Panels.traySwitchT < Panels.traySwitchClose ? root.prevIndex : root.openIndex
-  readonly property var stemLocal: root.sectionActive && root.shownIndex >= 0 ? root.sectionRect(root.shownIndex) : null
+  readonly property int shownIndex: Panels.traySwitching
+    && Panels.traySwitchT < Panels.traySwitchClose ? root.prevIndex : root.openIndex
+  readonly property var stemLocal: root.sectionActive && root.shownIndex >= 0
+    ? root.sectionRect(root.shownIndex) : null
   readonly property var drain: Panels.pillDrain(root.screen ? root.screen.name : "", "tray")
-  readonly property bool opened: root.stemLocal !== null && root.shownIndex === root.items.length - 1
+  readonly property bool opened: root.stemLocal !== null
+    && root.shownIndex === root.items.length - 1
   readonly property bool drainShown: root.stemLocal !== null && root.drain.level > 0
 
   readonly property var items: {
@@ -142,7 +148,9 @@ Item {
         required property var modelData
 
         readonly property bool last: index === root.items.length - 1
-        readonly property bool opened: root.sectionActive && (trayItem.index === root.shownIndex || trayItem.index === root.openIndex)
+        readonly property bool opened: root.sectionActive
+          && (trayItem.index === root.shownIndex
+            || trayItem.index === root.openIndex)
 
         width: icon.width + (trayItem.last ? 0 : root.itemGap)
         height: Theme.capsuleThickness

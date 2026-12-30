@@ -19,8 +19,11 @@ mpris_is() {
 }
 
 all_paused() {
-  all_is '(.pauseSet | sort) == ["mpd","org.mpris.MediaPlayer2.mock1"] and .mpd == "pause"' true &&
-    mpris_is mock1 paused Pause && mpris_is radio playing && mpris_is playerctld playing && mpris_is mock2 stopped
+  all_is '(.pauseSet | sort) == ["mpd","org.mpris.MediaPlayer2.mock1"] and .mpd == "pause"' true \
+    && mpris_is mock1 paused Pause \
+    && mpris_is radio playing \
+    && mpris_is playerctld playing \
+    && mpris_is mock2 stopped
 }
 
 all_toggle() {
@@ -46,7 +49,8 @@ close_panel
 open_panel devices
 device phone battery 9
 q devicesRefresh >/dev/null
-check "phone card" until_true field_is devicesState '[.. | objects | select(.name? == "Mock Phone")] | length > 0' true
+check "phone card" until_true field_is devicesState \
+  '[.. | objects | select(.name? == "Mock Phone")] | length > 0' true
 close_panel
 
 mouse move:1736,20 wait:150 click
@@ -127,7 +131,9 @@ check "pause records a transparency request" all_is .headphoneMode '"transparenc
 shortcut mediaToggleAll
 sleep 0.1
 check "resume fades the master volume back" all_is ".fading and .volume > 0 and .volume < $v0" true
-until_true all_is ".fading == false and .pauseSet == [] and .mpd == \"play\" and .volume == $v0 and .pauseVolume == 0" true
+pause_filter=".fading == false and .pauseSet == [] and .mpd == \"play\""
+pause_filter+=" and .volume == $v0 and .pauseVolume == 0"
+until_true all_is "$pause_filter" true
 check "all toggle resumes the pause set" all_is '(.pauseSet == []) and .mpd == "play"' true
 check "the sink itself is back" master_is "$v0"
 check "resumed player got Pause then Play" test "$(mpris calls mock1)" = $'Pause\nPlay'
@@ -147,7 +153,8 @@ all_toggle
 mpc -q play
 until_true all_is .mpd play
 all_toggle
-check "second pause grows the pause set" until_true all_is '(.pauseSet | sort) == ["mpd","org.mpris.MediaPlayer2.mock1"]' true
+check "second pause grows the pause set" until_true all_is \
+  '(.pauseSet | sort) == ["mpd","org.mpris.MediaPlayer2.mock1"]' true
 mpris set mock1 stopped
 all_toggle
 check "stopped member is not resumed" until_true mpris_is mock1 stopped ""
@@ -158,16 +165,23 @@ mpris set mock1 playing
 all_toggle
 until_true all_is .pauseSet '["org.mpris.MediaPlayer2.mock1"]'
 mpris quit mock1
-until_true all_is '([.players[] | select(.dbusName == "org.mpris.MediaPlayer2.mock1")] | length) == 0' true
+until_true all_is \
+  '([.players[] | select(.dbusName == "org.mpris.MediaPlayer2.mock1")] | length) == 0' \
+  true
 all_toggle
 check "member that quit is dropped" until_true all_is .pauseSet '[]'
-check "a resume with nothing left still frees the master volume" until_true all_is ".volume == $v0 and .pauseVolume == 0" true
+check "a resume with nothing left still frees the master volume" \
+  until_true all_is ".volume == $v0 and .pauseVolume == 0" true
 mpris start mock1
-until_true all_is '([.players[] | select(.dbusName == "org.mpris.MediaPlayer2.mock1")] | length) == 1' true
+until_true all_is \
+  '([.players[] | select(.dbusName == "org.mpris.MediaPlayer2.mock1")] | length) == 1' \
+  true
 mpris set mock1 playing
 mpris set mock2 playing
 all_toggle
-until_true all_is ".fading == false and (.pauseSet | sort) == [\"org.mpris.MediaPlayer2.mock1\",\"org.mpris.MediaPlayer2.mock2\"]" true
+sorted_filter=".fading == false and (.pauseSet | sort)"
+sorted_filter+=' == ["org.mpris.MediaPlayer2.mock1","org.mpris.MediaPlayer2.mock2"]'
+until_true all_is "$sorted_filter" true
 mpris set mock1 playing
 all_toggle
 check "manually resumed member is left playing" until_true mpris_is mock1 playing ""
@@ -176,7 +190,8 @@ mpris set mock1 stopped
 mpris set mock2 stopped
 until_true all_is '(.pausable == []) and .pauseSet == []' true
 all_toggle
-check "all toggle with nothing to pause or resume flips the headphone mode" all_is ".headphoneMode == \"transparency\" and .pauseSet == [] and .volume == $v0" true
+check "all toggle with nothing to pause or resume flips the headphone mode" \
+  all_is ".headphoneMode == \"transparency\" and .pauseSet == [] and .volume == $v0" true
 all_toggle
 check "the next press flips it back" all_is ".headphoneMode == \"anc\" and .volume == $v0" true
 mpris set radio stopped
@@ -196,7 +211,8 @@ mpc -q play
 until_true all_is .mpd play
 all_toggle
 sleep 0.1
-check "music alone fades through the master volume" all_is ".fading and .mpd == \"play\" and .volume > 0 and .volume < $v0" true
+check "music alone fades through the master volume" \
+  all_is ".fading and .mpd == \"play\" and .volume > 0 and .volume < $v0" true
 until_true all_is ".fading == false and .mpd == \"pause\" and .volume == 0" true
 all_toggle
 until_true all_is ".mpd == \"play\" and .fading == false and .volume == $v0" true

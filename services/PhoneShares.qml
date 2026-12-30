@@ -29,7 +29,11 @@ Singleton {
     if (!value || root.senderId.length === 0) {
       return
     }
-    Hypr.launch([Quickshell.shellDir + "/services/phone-share-received.sh", root.phoneName(root.senderId), root.localPath(value[1])], "")
+    Hypr.launch([
+      Quickshell.shellDir + "/services/phone-share-received.sh",
+      root.phoneName(root.senderId),
+      root.localPath(value[1])
+    ], "")
     root.senderId = ""
   }
 
@@ -37,7 +41,10 @@ Singleton {
     id: monitorProc
 
     running: true
-    command: ["stdbuf", "-oL", "dbus-monitor", "--session", "type='signal',interface='org.kde.kdeconnect.device.share',member='shareReceived'"]
+    command: [
+      "stdbuf", "-oL", "dbus-monitor", "--session",
+      "type='signal',interface='org.kde.kdeconnect.device.share',member='shareReceived'"
+    ]
     stdout: SplitParser {
       onRead: line => root.readLine(line)
     }

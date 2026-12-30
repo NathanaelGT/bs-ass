@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import "../theme"
 import "../services"
 import "widgets"
+import "../services/notifications"
 
 PanelWindow {
   id: root
@@ -53,8 +54,10 @@ PanelWindow {
     Region {
       x: banner.x + banner.compactLeft
       y: banner.pillY + banner.headerDrop
-      width: Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded" ? banner.compactWidth : 0
-      height: Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded" ? Theme.capsuleThickness : 0
+      width: (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
+        ? banner.compactWidth : 0
+      height: (Notifs.bannerPhase === "compact" || Notifs.bannerPhase === "expanded")
+        ? Theme.capsuleThickness : 0
     }
 
     Region {

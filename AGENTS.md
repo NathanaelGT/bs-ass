@@ -86,17 +86,19 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
 
 - Concave top corners come from `components/BarSurface.qml`; the bar and the attached menu cards
   share it (see also docs/adr/0016).
-  `layer.enabled` clips a subtree to its own rect, so widen the item rather than relying on overflow.
+  `layer.enabled` clips a subtree to its own rect, so widen the item rather than relying
+  on overflow.
 - A `Shape` (CurveRenderer) renders nothing under an ancestor `clip: true` unless its own subtree is
   layered: put `layer.enabled: true` (+ `layer.samples: 4`) on the clipped item itself, as `visual`
-  and `concaveLead` in `panels/PanelBase.qml` do.
+  and `concaveLead` in `panels/base/PanelBase.qml` do.
 - Shadow = one `components/PanelShadow.qml` (`QtQuick.Effects.MultiEffect`, hidden source, shadow
   behind) around the card on all sides, tuned by `Theme.shadowPad/shadowBlur/shadowOpacity/
-  shadowVerticalOffset`. Same recipe for bar and menus; `layer.effect` clips, so use the hidden-source
-  pattern.
+  shadowVerticalOffset`. Same recipe for bar and menus; `layer.effect` clips, so use the
+  hidden-source pattern.
 - Bar and menus fill with `Theme.base`; inner cards use `Theme.surface`, chips and dropdowns
   `Theme.surfaceHigh`, separator lines `Theme.surfaceHigher`.
-- Buttons: `BarButton` (capsule) and `IconButton`; hover `Theme.surfaceHigh`, active `Theme.primary`.
+- Buttons: `BarButton` (capsule) and `IconButton`; hover `Theme.surfaceHigh`, active
+  `Theme.primary`.
 - Interaction convention: left-click opens, right-click performs the same action immediately,
   middle-click restarts the backing service, wheel steps 5 % on the bar and 1 % inside a menu.
   Exceptions: the power menu's destructive rows ignore right-click (Lock right-clicks instantly);
@@ -107,7 +109,7 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
   driver chip with an `editValue` right-clicks into an inline editor. Dragging files, links or
   images from another app onto the bar Devices button opens the panel; dropping on a phone card
   sends them.
-- All menus are built on `panels/PanelBase.qml` — knobs and the MouseArea.onWheel constraint:
+- All menus are built on `panels/base/PanelBase.qml` — knobs and the MouseArea.onWheel constraint:
   docs/adr/0016. `pillWell: true` makes a menu a Well panel poured from the bar rect in
   `Panels.pillRects`, with the neck morphing between two Well panels. The Tray menu is one of
   them, in the morph set with every other status panel; only the window switcher is excluded
@@ -120,7 +122,7 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
   PauseAnimation holds out of Behaviors for the same reason.
 - Cursor ownership (docs/adr/0014): Qt takes the cursor from the topmost item that has one, not
   from the item under the pointer, and a bare `MouseArea` has `Qt.ArrowCursor`. So nothing
-  full-surface may sit above interactive content — in `panels/PanelBase.qml` the press catcher
+  full-surface may sit above interactive content — in `panels/base/PanelBase.qml` the press catcher
   and the wheel catcher stay below `headerArea`/`scroller`. Buttons and clickable rows set
   `cursorShape: Qt.PointingHandCursor`; plain `Item` overlays (`overlayArea`, `keyCatcher`,
   `layer.effect`) claim nothing and are safe.
@@ -137,22 +139,23 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
   never its own stream fade, so it pauses the moment the master volume is zero. With
   nothing to pause or resume it still flips the headphone mode, Transparency then ANC.
 - Arrivals display as the Banner pinned to eDP-1 (docs/adr/0005, docs/adr/0012); its state
-  machine lives in `services/Notifs.qml`.
+  machine lives in `services/notifications/Notifs.qml`.
 - PipeWire stream facts: `properties["pulse.corked"]` means paused, `object.serial` is the
   per-instance identity, `application.icon-name` carries a `-symbolic` suffix to strip, and the app
-  icon resolves from the toplevel appId/`class` through `services/AppIcons.qml` (desktop entry icon).
+  icon resolves from the toplevel appId/`class` through `services/AppIcons.qml` (desktop
+  entry icon).
 - `PwNode.properties` is invalid unless the node is bound with `PwObjectTracker`.
 - Reuse before rewriting: `BarSurface`, `Slider`, `EditablePercent`, `EditableLabel`, `MuteButton`,
   `VolumeIcon`, `SectionHeader`, `PlaceholderCard`, `Pins`, `Aliases`, `Audio`.
-- Launcher providers (docs/adr/0015): one file in `providers/` + one registry line in
+- Launcher providers (docs/adr/0015): one file in `providers/<name>/` + one registry line in
   `services/Providers.qml`; providers are stateless, the launcher owns the per-provider session.
 - Music: Folders tab is a single drill-down browser (docs/adr/0001); Queue and Folders track cards
-  share one design (docs/adr/0002) — the two delegates in `panels/MusicPanel.qml` mirror each
+  share one design (docs/adr/0002) — the two delegates in `panels/music/MusicPanel.qml` mirror each
   other's metrics and must be kept in sync by hand.
-- Notifications: `panels/NotificationCardMetrics.qml` computes card heights without rendering them
-  and the scrollbar trusts it, so any layout change to the card delegate in
-  `panels/NotificationsPanel.qml` must be mirrored there. Check with `heightMismatches` in
-  `test notifScrollState` (must be 0 at rest).
+- Notifications: `panels/notifications/NotificationCardMetrics.qml` computes card heights
+  without rendering them and the scrollbar trusts it, so any layout change to the card delegate
+  in `panels/notifications/NotificationsPanel.qml` must be mirrored there. Check with
+  `heightMismatches` in `test notifScrollState` (must be 0 at rest).
 
 ## Style
 
@@ -162,12 +165,14 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
 - Prefer `Column`/`Flickable` over `ListView`; the notification history list is the one exception.
   Quickshell 0.3.2 models are `ObjectModel` — read `.values`.
 - Format as the last step of the task, after the behavior checks: `find . -name '*.qml' | sort >
-  /tmp/opencode/qmlformat-files.txt` then the `qmlformat` binary under `/nix/store/*qtdeclarative-6*/bin`
+  /tmp/opencode/qmlformat-files.txt` then the `qmlformat` binary under
+  `/nix/store/*qtdeclarative-6*/bin`
   with `-F /tmp/opencode/qmlformat-files.txt` (in-place, whole tree, idempotent; the root
-  `.qmlformat.ini` pins 2-space indent and essential semicolons). It lands after verification, so the
-  formatted file is never the version that was behavior-checked and only goes live on the next reload.
-- Always brace control-flow bodies (`if`/`else`/`for`/`while`), even when the body is a single statement;
-  `else if` chains stay chained.
+  `.qmlformat.ini` pins 2-space indent and essential semicolons). It lands after verification,
+  so the formatted file is never the version that was behavior-checked and only goes live on the
+  next reload.
+- Always brace control-flow bodies (`if`/`else`/`for`/`while`), even when the body is a single
+  statement; `else if` chains stay chained.
 - Report every finding with severity and a `file:line` proof; ask before assuming; keep edits
   surgical; propose extra features instead of adding them; never commit.
 
@@ -175,11 +180,13 @@ Hand-written Quickshell 0.3.2 config. NixOS, Hyprland, Catppuccin Mocha, `Theme.
 
 ### Issue tracker
 
-Local markdown: issues live as files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Local markdown: issues live as files under `.scratch/<feature>/`. See
+`docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Defaults: the five canonical roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+Defaults: the five canonical roles (`needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

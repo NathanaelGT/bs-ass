@@ -9,7 +9,8 @@ Singleton {
   property string trigger: ""
   property string modeRequest: ""
   property bool headphonesConnected: false
-  readonly property var headphones: ConnectedDevices.devices.find(device => RedmiHeadphones.matches(device)) || null
+  readonly property var headphones: ConnectedDevices.devices.find(
+    device => RedmiHeadphones.matches(device)) || null
 
   function setMode(key) {
     root.modeRequest = key

@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-query=$(nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,power.draw,memory.used,memory.total,clocks.sm,clocks.max.sm,pstate,name --format=csv,noheader 2>/dev/null | head -n1)
+query=$(nvidia-smi \
+  --query-gpu=utilization.gpu,temperature.gpu,power.draw,memory.used,\
+memory.total,clocks.sm,clocks.max.sm,pstate,name \
+  --format=csv,noheader 2>/dev/null | head -n1)
 ratio=$(echo "$query" | awk -F',' '
   {
     cur = $6
@@ -43,6 +46,7 @@ nvidia-smi pmon -c 1 -s um 2>/dev/null | awk -v ratio="${ratio:-1}" '
       name = name "," $i
     }
     gsub(/^ +| +$/, "", name)
-    print "D\t" $1 * ratio "\t" $2 + 0 "\t" $3 + 0 "\t" $4 + 0 "\t" $5 + 0 "\t" clock "\t" name "\t" pstate
+    print "D\t" $1 * ratio "\t" $2 + 0 "\t" $3 + 0 "\t" $4 + 0 "\t" $5 + 0 \
+      "\t" clock "\t" name "\t" pstate
   }
 '

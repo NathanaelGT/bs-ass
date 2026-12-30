@@ -13,7 +13,7 @@ single drill-down list (docs/adr/0001).
 
 ## Decision
 
-The Explorer is its own bar-attached menu on `panels/PanelBase.qml`
+The Explorer is its own bar-attached menu on `panels/base/PanelBase.qml`
 (`attached: true`, exclusive focus) — the same attachment as the Launcher:
 centred under the bar, sharing the bar's concave top corners, sliding down
 from behind the bar on open and back up on close. It is opened by SUPER+E

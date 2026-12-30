@@ -3,6 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
+import "battery"
+import "notifications"
 
 Singleton {
   id: root
@@ -32,11 +34,15 @@ Singleton {
   signal refocusRequested
 
   function applyBlur() {
-    Quickshell.execDetached(["hyprctl", "eval", "hl.config({ decoration = { blur = { size = " + root.blurLockSize + ", passes = " + root.blurLockPasses + " } } })"])
+    Quickshell.execDetached(["hyprctl", "eval",
+      "hl.config({ decoration = { blur = { size = " + root.blurLockSize
+        + ", passes = " + root.blurLockPasses + " } } })"])
   }
 
   function restoreBlur() {
-    Quickshell.execDetached(["hyprctl", "eval", "hl.config({ decoration = { blur = { size = " + root.blurRestSize + ", passes = " + root.blurRestPasses + " } } })"])
+    Quickshell.execDetached(["hyprctl", "eval",
+      "hl.config({ decoration = { blur = { size = " + root.blurRestSize
+        + ", passes = " + root.blurRestPasses + " } } })"])
   }
 
   function dpmsOff() {
@@ -50,8 +56,13 @@ Singleton {
   }
 
   function setDarkKeymap(dark) {
-    const enter = "if qsBlackoutBind then qsBlackoutBind:unbind() end hl.define_submap('qs-blackout', function() qsBlackoutBind = hl.bind('ALT + RETURN', function() hl.dispatch(hl.dsp.dpms({ action = 'enable' })) hl.dispatch(hl.dsp.submap('reset')) hl.exec_cmd('quickshell ipc call shell wakeScreen') end) end) hl.dispatch(hl.dsp.submap('qs-blackout'))"
-    Quickshell.execDetached(["hyprctl", "eval", dark ? enter : "hl.dispatch(hl.dsp.submap('reset'))"])
+    const enter = "if qsBlackoutBind then qsBlackoutBind:unbind() end" +
+      " hl.define_submap('qs-blackout', function() qsBlackoutBind = hl.bind('ALT +" +
+      " RETURN', function() hl.dispatch(hl.dsp.dpms({ action = 'enable' }))" +
+      " hl.dispatch(hl.dsp.submap('reset')) hl.exec_cmd('quickshell ipc call shell" +
+      " wakeScreen') end) end) hl.dispatch(hl.dsp.submap('qs-blackout'))"
+    Quickshell.execDetached(["hyprctl", "eval",
+      dark ? enter : "hl.dispatch(hl.dsp.submap('reset'))"])
   }
 
   function noteScreen(screen) {
@@ -113,7 +124,7 @@ Singleton {
     root.attempts = 0
     root.error = ""
     root.fieldText = ""
-    blurRestoreAnim.startRestore()
+    runtime.startBlurRestore()
   }
 
   function requestLock() {
@@ -128,7 +139,7 @@ Singleton {
 
   function lockAndSuspend() {
     if (root.sessionLocked) {
-      suspendProc.running = true
+      runtime.startSuspend()
       return
     }
     root.closePreview()
@@ -136,11 +147,11 @@ Singleton {
     root.readCaps()
     root.suspending = true
     root.blackout = true
-    blackoutTimer.restart()
+    runtime.restartBlackout()
   }
 
   function suspendOnly() {
-    suspendProc.running = true
+    runtime.startSuspend()
   }
 
   function lockDark(engageLock) {
@@ -153,7 +164,7 @@ Singleton {
     root.darkLocks = engageLock
     root.stayDark = true
     root.blackout = true
-    darkTimer.restart()
+    runtime.restartDark()
   }
 
   function wakeScreen() {
@@ -187,7 +198,9 @@ Singleton {
   }
 
   function setLockedHint(state) {
-    Quickshell.execDetached(["busctl", "call", "--system", "org.freedesktop.login1", "/org/freedesktop/login1/session/self", "org.freedesktop.login1.Session", "SetLockedHint", "b", state ? "true" : "false"])
+    Quickshell.execDetached(["busctl", "call", "--system", "org.freedesktop.login1",
+      "/org/freedesktop/login1/session/self", "org.freedesktop.login1.Session",
+      "SetLockedHint", "b", state ? "true" : "false"])
   }
 
   function unlock() {
@@ -202,7 +215,7 @@ Singleton {
     root.error = ""
     root.fieldText = ""
     root.setLockedHint(false)
-    blurRestoreAnim.startRestore()
+    runtime.startBlurRestore()
   }
 
   function submit(password) {
@@ -253,8 +266,7 @@ Singleton {
   }
 
   function readCaps() {
-    capsProc.command = ["bash", "-c", "v=0; for f in /sys/class/leds/*::capslock/brightness; do [ -r \"$f\" ] && [ \"$(cat \"$f\")\" != \"0\" ] && v=1; done; echo $v"]
-    capsProc.running = true
+    runtime.readCaps()
   }
 
   function testAttempt(password) {
@@ -298,40 +310,18 @@ Singleton {
   }
 
   Component.onCompleted: {
-    Quickshell.execDetached(["bash", "-lc", "loginctl show-session self -p LockedHint | grep -q yes && busctl call --system org.freedesktop.login1 /org/freedesktop/login1/session/self org.freedesktop.login1.Session SetLockedHint b false || true"])
+    Quickshell.execDetached(["bash", "-lc",
+      "loginctl show-session self -p LockedHint | grep -q yes && busctl call "
+        + "--system org.freedesktop.login1 /org/freedesktop/login1/session/self "
+        + "org.freedesktop.login1.Session SetLockedHint b false || true"])
     root.dpmsOn()
     root.setDarkKeymap(false)
   }
 
-  Timer {
-    id: blurRestoreAnim
+  BatteryLockRuntime {
+    id: runtime
 
-    interval: 50
-    repeat: true
-    property int step: 0
-    readonly property int steps: 9
-
-    function startRestore() {
-      step = 0
-      restart()
-    }
-
-    onTriggered: {
-      if (root.sessionLocked || root.previewActive) {
-        stop()
-        step = 0
-        return
-      }
-      step += 1
-      if (step >= steps) {
-        stop()
-        step = 0
-        root.restoreBlur()
-        return
-      }
-      const size = Math.max(0, Math.round(root.blurLockSize * (1 - step / steps)))
-      Quickshell.execDetached(["hyprctl", "eval", "hl.config({ decoration = { blur = { size = " + size + " } } })"])
-    }
+    host: root
   }
 
   PamContext {
@@ -359,77 +349,4 @@ Singleton {
     onError: root.finishFailure("Authentication unavailable")
   }
 
-  Timer {
-    id: blackoutTimer
-
-    interval: 700
-
-    onTriggered: {
-      root.engage()
-      suspendProc.running = true
-    }
-  }
-
-  Timer {
-    id: darkTimer
-
-    interval: 700
-
-    onTriggered: root.ensureDark()
-  }
-
-  Process {
-    id: suspendProc
-
-    command: ["systemctl", "suspend"]
-
-    onExited: exitCode => {
-      if (exitCode !== 0) {
-        root.suspending = false
-        root.blackout = false
-        Quickshell.execDetached(["notify-send", "-a", "opencode", "-u", "critical", "opencode", "Suspend refused or failed"])
-      }
-    }
-  }
-
-  Process {
-    id: sleepWatch
-
-    running: true
-    command: ["dbus-monitor", "--system", "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'"]
-
-    stdout: SplitParser {
-      onRead: line => {
-        if (line.trim() === "boolean false") {
-          root.suspending = false
-          if (root.stayDark) {
-            root.ensureDark()
-          } else {
-            root.blackout = false
-          }
-          refocusTimer.restart()
-        }
-      }
-    }
-  }
-
-  Timer {
-    id: refocusTimer
-
-    interval: 300
-
-    onTriggered: if (root.sessionLocked) {
-      root.refocusRequested()
-    }
-  }
-
-  Process {
-    id: capsProc
-
-    stdout: StdioCollector {
-      id: capsOut
-
-      onStreamFinished: root.capsLock = capsOut.text.trim() === "1"
-    }
-  }
 }

@@ -84,7 +84,9 @@ Item {
         root.requestPrewarm()
       }
     }
-    onClicked: e => e.button === Qt.LeftButton ? root.clicked() : e.button === Qt.RightButton ? root.rightClicked() : root.middleClicked()
+    onClicked: e => e.button === Qt.LeftButton
+      ? root.clicked()
+      : e.button === Qt.RightButton ? root.rightClicked() : root.middleClicked()
     onWheel: e => {
       const notches = root.takeNotches(e.angleDelta.y)
       for (let i = 0; i < Math.abs(notches); i++) {

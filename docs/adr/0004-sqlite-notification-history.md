@@ -21,7 +21,7 @@ out to the `sqlite3` CLI through `Quickshell.Io.Process`.
 
 History lives in `~/.local/state/quickshell/notifications.db` (WAL mode),
 driven by `sqlite3 -json` subprocess calls from a single FIFO command queue in
-`services/NotifStore.qml`. The UI binds to an in-memory mirror the service
+`services/notifications/NotifStore.qml`. The UI binds to an in-memory mirror the service
 owns; every mutation is mirrored synchronously in memory and persisted
 asynchronously, so the interface never waits on the database (measured on this
 machine: ~1 ms per spawn+query, ~3 ms for a 1000-row page). Image blobs ride

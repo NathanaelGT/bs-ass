@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import "../theme"
 import "../services"
+import "../services/music"
 
 Item {
   id: root

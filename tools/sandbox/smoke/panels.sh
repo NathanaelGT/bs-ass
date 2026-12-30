@@ -3,7 +3,9 @@ panel_closed() {
 }
 
 tray_morphs_from() {
-  [[ $(q panelState tray | jq -r '"\(.open) \(.screen) \(.morphFrom) \(.morphTo)"') == "true eDP-1 $1 tray" ]] &&
+  [[ $(q panelState tray \
+    | jq -r '"\(.open) \(.screen) \(.morphFrom) \(.morphTo)"') \
+    == "true eDP-1 $1 tray" ]] &&
     panel_closed "$1"
 }
 
@@ -11,7 +13,8 @@ tray_activated() {
   tray | grep -q '^Rich activate'
 }
 
-for panel in battery bluetooth dashboard devices explorer launcher music network notifications volume window-switcher; do
+for panel in battery bluetooth dashboard devices explorer launcher \
+  music network notifications volume window-switcher; do
   for screen in eDP-1 HDMI-A-1; do
     check "$panel opens on $screen" open_panel "$panel" "$screen"
     [[ $screen == eDP-1 ]] && shot "$panel"

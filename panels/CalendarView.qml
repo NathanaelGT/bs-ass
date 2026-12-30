@@ -48,7 +48,9 @@ Column {
   }
 
   function sameDay(a, b) {
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+    return a.getFullYear() === b.getFullYear()
+      && a.getMonth() === b.getMonth()
+      && a.getDate() === b.getDate()
   }
 
   function step(delta) {
@@ -193,12 +195,20 @@ Column {
                   width: root.cellSize
                   height: root.cellSize
                   radius: Math.round(8 * Theme.scale)
-                  color: root.sameDay(modelData, root.today) ? Theme.primary : (modelData.getMonth() === previousStrip.refDate.getMonth() ? Theme.surface : "transparent")
+                  color: root.sameDay(modelData, root.today)
+                    ? Theme.primary
+                    : (modelData.getMonth() === previousStrip.refDate.getMonth()
+                      ? Theme.surface
+                      : "transparent")
 
                   Text {
                     anchors.centerIn: parent
                     text: modelData.getDate()
-                    color: root.sameDay(modelData, root.today) ? Theme.onAccent : (modelData.getMonth() === previousStrip.refDate.getMonth() ? Theme.text : Theme.overlay)
+                    color: root.sameDay(modelData, root.today)
+                      ? Theme.onAccent
+                      : (modelData.getMonth() === previousStrip.refDate.getMonth()
+                        ? Theme.text
+                        : Theme.overlay)
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.bold: root.sameDay(modelData, root.today)
@@ -250,12 +260,20 @@ Column {
                   width: root.cellSize
                   height: root.cellSize
                   radius: Math.round(8 * Theme.scale)
-                  color: root.sameDay(modelData, root.today) ? Theme.primary : (modelData.getMonth() === currentStrip.refDate.getMonth() ? Theme.surface : "transparent")
+                  color: root.sameDay(modelData, root.today)
+                    ? Theme.primary
+                    : (modelData.getMonth() === currentStrip.refDate.getMonth()
+                      ? Theme.surface
+                      : "transparent")
 
                   Text {
                     anchors.centerIn: parent
                     text: modelData.getDate()
-                    color: root.sameDay(modelData, root.today) ? Theme.onAccent : (modelData.getMonth() === currentStrip.refDate.getMonth() ? Theme.text : Theme.overlay)
+                    color: root.sameDay(modelData, root.today)
+                      ? Theme.onAccent
+                      : (modelData.getMonth() === currentStrip.refDate.getMonth()
+                        ? Theme.text
+                        : Theme.overlay)
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.bold: root.sameDay(modelData, root.today)

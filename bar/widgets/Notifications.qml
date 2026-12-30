@@ -2,6 +2,7 @@ import QtQuick
 import "../../theme"
 import "../../components"
 import "../../services"
+import "../../services/notifications"
 
 BarButton {
   id: root
@@ -13,7 +14,8 @@ BarButton {
 
   readonly property bool merging: root.merge > 0 && root.merge < 1
 
-  fill: root.merged ? Qt.rgba(Theme.capsuleFill.r, Theme.capsuleFill.g, Theme.capsuleFill.b, 0) : Theme.capsuleFill
+  fill: root.merged ? Qt.rgba(Theme.capsuleFill.r, Theme.capsuleFill.g,
+    Theme.capsuleFill.b, 0) : Theme.capsuleFill
   hoverFill: root.merged ? "transparent" : Theme.capsuleHover
   activeFill: root.merged ? "transparent" : Theme.panelWell
   drainScreen: root.screen.name

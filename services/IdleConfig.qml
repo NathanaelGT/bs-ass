@@ -40,7 +40,9 @@ Singleton {
     const next = []
     for (let i = 0; i < stages.length; i++) {
       const entry = stages[i]
-      const seconds = overrides && overrides[entry.kind] !== undefined ? overrides[entry.kind] : entry.afterSeconds
+      const seconds = overrides && overrides[entry.kind] !== undefined
+        ? overrides[entry.kind]
+        : entry.afterSeconds
       next.push({
         kind: entry.kind,
         afterSeconds: seconds,
@@ -81,12 +83,14 @@ Singleton {
   }
 
   function normalize(data) {
-    const valid = data !== null && data !== undefined && typeof data === "object" && !Array.isArray(data)
+    const valid = data !== null && data !== undefined && typeof data === "object"
+      && !Array.isArray(data)
     const entries = {}
     if (valid && Array.isArray(data.stages)) {
       for (let i = 0; i < data.stages.length; i++) {
         const entry = data.stages[i]
-        if (entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.kind === "string") {
+        if (entry && typeof entry === "object" && !Array.isArray(entry)
+            && typeof entry.kind === "string") {
           entries[entry.kind] = entry
         }
       }

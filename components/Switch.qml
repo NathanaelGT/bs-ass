@@ -31,7 +31,9 @@ Rectangle {
     width: parent.height - Math.round(4 * Theme.scale)
     height: width
     radius: width / 2
-    x: root.checked ? parent.width - width - Math.round(2 * Theme.scale) : Math.round(2 * Theme.scale)
+    x: root.checked
+      ? parent.width - width - Math.round(2 * Theme.scale)
+      : Math.round(2 * Theme.scale)
     color: root.checked ? Theme.crust : Theme.text
     antialiasing: true
 

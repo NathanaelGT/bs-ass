@@ -43,12 +43,28 @@ def png(rows):
 
     scanlines = b"".join(b"\0" + b"".join(rgba(pixel) for pixel in row) for row in rows)
     header = struct.pack(">IIBBBBB", 24, 24, 8, 6, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(scanlines)) + chunk(b"IEND", b"")
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(scanlines))
+        + chunk(b"IEND", b"")
+    )
 
 
 def pixmap(rows):
     argb = b"".join(struct.pack(">I", pixel) for row in rows for pixel in row)
-    return dbus.Array([dbus.Struct((dbus.Int32(len(rows)), dbus.Int32(len(rows)), dbus.ByteArray(argb)))], signature="(iiay)")
+    return dbus.Array(
+        [
+            dbus.Struct(
+                (
+                    dbus.Int32(len(rows)),
+                    dbus.Int32(len(rows)),
+                    dbus.ByteArray(argb),
+                )
+            )
+        ],
+        signature="(iiay)",
+    )
 
 
 def typed(value):
@@ -72,7 +88,11 @@ def separator():
 
 
 def layout(spec, depth, variant=1):
-    kids = dbus.Array([layout(kid, depth - 1) for kid in spec[2]], signature="v") if depth else NO_CHILDREN
+    kids = (
+        dbus.Array([layout(kid, depth - 1) for kid in spec[2]], signature="v")
+        if depth
+        else NO_CHILDREN
+    )
     return dbus.Struct((dbus.UInt32(spec[0]), spec[1], kids), variant_level=variant)
 
 
@@ -123,7 +143,14 @@ class Item(dbus.service.Object):
             "AttentionMovieName": dbus.String(""),
             "OverlayIconName": dbus.String(""),
             "OverlayIconPixmap": EMPTY_PIXMAP,
-            "ToolTip": dbus.Struct((dbus.String(""), EMPTY_PIXMAP, dbus.String(title), dbus.String(description))),
+            "ToolTip": dbus.Struct(
+                (
+                    dbus.String(""),
+                    EMPTY_PIXMAP,
+                    dbus.String(title),
+                    dbus.String(description),
+                )
+            ),
             "ItemIsMenu": dbus.Boolean(False),
             "Menu": dbus.ObjectPath(ITEM),
         }
@@ -175,7 +202,10 @@ items = [Item(rank, *spec) for rank, spec in enumerate(ITEMS, 1)]
 
 
 def register_all():
-    watcher = dbus.Interface(bus.get_object(WATCHER, "/StatusNotifierWatcher", introspect=False), WATCHER)
+    watcher = dbus.Interface(
+        bus.get_object(WATCHER, "/StatusNotifierWatcher", introspect=False),
+        WATCHER,
+    )
     for item in items:
         watcher.RegisterStatusNotifierItem(item.name)
 

@@ -5,6 +5,8 @@ import Quickshell.Io
 import "../theme"
 import "../components"
 import "../services"
+import "audio"
+import "base"
 
 PanelBase {
   id: root
@@ -34,7 +36,9 @@ PanelBase {
   readonly property bool pickedValid: picked !== null && players.indexOf(picked) !== -1
   readonly property var target: pickedValid ? picked : Media.active
   readonly property bool multiPlayer: players.length > 1
-  readonly property real seekFraction: root.target && root.target.length > 0 ? Math.max(0, Math.min(1, root.localPosition / root.target.length)) : 0
+  readonly property real seekFraction: root.target && root.target.length > 0
+    ? Math.max(0, Math.min(1, root.localPosition / root.target.length))
+    : 0
 
   onTargetChanged: root.syncPosition()
 
@@ -98,7 +102,8 @@ PanelBase {
       return
     }
     root.seeking = false
-    if (root.seekTarget && root.players.indexOf(root.seekTarget) !== -1 && root.seekTarget.length > 0) {
+    if (root.seekTarget && root.players.indexOf(root.seekTarget) !== -1
+      && root.seekTarget.length > 0) {
       root.seekTarget.position = root.seekPreview * root.seekTarget.length
       if (root.target === root.seekTarget) {
         root.localPosition = root.seekTarget.position
@@ -134,7 +139,9 @@ PanelBase {
     const reference = popup.parent
     const anchorX = anchor.width - popup.width
     const anchorY = anchor.height + offset
-    const point = reference ? anchor.mapToItem(reference, anchorX, anchorY) : anchor.mapToItem(null, anchorX, anchorY)
+    const point = reference
+      ? anchor.mapToItem(reference, anchorX, anchorY)
+      : anchor.mapToItem(null, anchorX, anchorY)
     popup.x = point.x
     popup.y = point.y
     popup.open()
@@ -172,7 +179,7 @@ PanelBase {
 
   function testDashPlayerOpen() {
     root.routeDismissedAt = 0
-    root.openPopupAt(playerPopup, playerBtn)
+    root.openPopupAt(playerPopup, playerArt.playerButton)
     return playerPopup.opened
   }
 
@@ -224,384 +231,44 @@ PanelBase {
     width: parent.width
     spacing: s(10)
 
-    Item {
-      width: parent.width
-      height: artWrap.height
+    AudioDashboardPlayerArt {
+      id: playerArt
 
-      Rectangle {
-        id: artWrap
-
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        width: s(92)
-        height: width
-        radius: s(10)
-        color: Theme.surfaceHigh
-        antialiasing: true
-        border.width: hairline()
-        border.color: Qt.rgba(1, 1, 1, 0.2)
-        clip: true
-
-        Item {
-          anchors.fill: parent
-          layer.enabled: true
-          layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: artMask
-            maskSpreadAtMin: 1.0
-            maskThresholdMin: 0.5
-          }
-
-          Icon {
-            anchors.centerIn: parent
-            visible: !(root.target && root.target.trackArtUrl.length > 0)
-            name: "music"
-            font.pixelSize: s(30)
-            color: Theme.overlay
-          }
-
-          Image {
-            anchors.fill: parent
-            visible: root.target && root.target.trackArtUrl.length > 0
-            source: root.target ? root.target.trackArtUrl : ""
-            fillMode: Image.PreserveAspectCrop
-            smooth: true
-            mipmap: true
-            sourceSize.width: artWrap.width * 2
-            sourceSize.height: artWrap.height * 2
-          }
-        }
-
-        Rectangle {
-          id: artMask
-
-          anchors.fill: parent
-          visible: false
-          radius: artWrap.radius
-          color: "white"
-          antialiasing: true
-          layer.enabled: true
-        }
-      }
-
-      Column {
-        id: textColumn
-
-        anchors.left: artWrap.right
-        anchors.leftMargin: s(15)
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: s(5)
-        width: parent.width - artWrap.width - s(15)
-
-        Item {
-          width: parent.width
-          height: identityRow.implicitHeight
-
-          Row {
-            id: identityRow
-
-            spacing: s(5)
-
-            Icon {
-              anchors.verticalCenter: parent.verticalCenter
-              name: "devices"
-              font.pixelSize: s(11)
-              lineHeight: s(11)
-              lineHeightMode: Text.FixedHeight
-              color: Theme.mauve
-            }
-
-            Text {
-              anchors.verticalCenter: parent.verticalCenter
-              width: identityRow.parent.width - identityRow.spacing - s(11)
-              text: root.target ? root.target.identity || "Unknown player" : ""
-              color: Theme.subtext
-              font.family: "monospace"
-              font.pixelSize: s(9)
-              lineHeight: s(11)
-              lineHeightMode: Text.FixedHeight
-              elide: Text.ElideRight
-            }
-          }
-        }
-
-        Text {
-          width: parent.width
-          height: Math.min(implicitHeight, s(34))
-          verticalAlignment: Text.AlignVCenter
-          text: root.target ? root.target.trackTitle.length > 0 ? root.target.trackTitle : "Unknown title" : ""
-          color: Theme.text
-          font.family: Theme.fontFamily
-          font.pixelSize: s(16)
-          font.bold: true
-          lineHeight: s(17)
-          lineHeightMode: Text.FixedHeight
-          wrapMode: Text.Wrap
-          maximumLineCount: 2
-          elide: Text.ElideRight
-        }
-
-        Text {
-          width: parent.width
-          height: s(12)
-          verticalAlignment: Text.AlignVCenter
-          text: {
-            if (!root.target) {
-              return ""
-            }
-            const artist = root.target.trackArtist && root.target.trackArtist.length > 0 ? root.target.trackArtist : "Unknown artist"
-            const album = root.target.trackAlbum && root.target.trackAlbum.length > 0 ? " · " + root.target.trackAlbum : ""
-            return artist + album
-          }
-          color: Theme.subtext
-          font.family: Theme.fontFamily
-          font.pixelSize: s(10)
-          font.weight: Font.Medium
-          elide: Text.ElideRight
-          visible: root.target !== null
-        }
-      }
-
-      Rectangle {
-        id: playerBtn
-
-        anchors.top: parent.top
-        anchors.right: parent.right
-        width: s(20)
-        height: s(20)
-        radius: s(10)
-        visible: root.multiPlayer
-        color: playerBtnHover.containsMouse || playerPopup.opened ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.08)
-
-        Text {
-          anchors.centerIn: parent
-          text: Icons.get("playlist")
-          font.family: Theme.iconFamily
-          font.pixelSize: s(11)
-          color: Theme.text
-        }
-
-        MouseArea {
-          id: playerBtnHover
-
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.openPopupAt(playerPopup, playerBtn)
-        }
-      }
+      target: root.target
+      multiPlayer: root.multiPlayer
+      playerPopupOpened: playerPopup.opened
+      scaleFn: n => root.s(n)
+      hairline: () => root.hairline()
+      onPlayerPressed: anchor => root.openPopupAt(playerPopup, anchor)
     }
 
-    Item {
-      width: parent.width
-      height: seekTrack.height + s(4) + elapsedText.implicitHeight
-      visible: root.target && root.target.positionSupported && root.target.lengthSupported && root.target.length > 0
-      implicitHeight: visible ? height : 0
-
-      Text {
-        id: elapsedText
-
-        anchors.left: parent.left
-        anchors.top: seekTrack.bottom
-        anchors.topMargin: s(4)
-        text: root.target ? root.fmtTime(root.seeking ? root.seekPreview * root.target.length : root.localPosition) : ""
-        color: Theme.subtext
-        font.family: "monospace"
-        font.pixelSize: s(10)
+    AudioDashboardSeek {
+      target: root.target
+      seeking: root.seeking
+      seekPreview: root.seekPreview
+      seekFraction: root.seekFraction
+      localPosition: root.localPosition
+      scaleFn: n => root.s(n)
+      fmtTime: seconds => root.fmtTime(seconds)
+      onSeekPressed: fraction => {
+        root.seekDragging = true
+        root.previewSeek(fraction)
       }
-
-      Text {
-        anchors.right: parent.right
-        anchors.top: seekTrack.bottom
-        anchors.topMargin: s(4)
-        text: root.target ? root.fmtTime(root.target.length) : ""
-        color: Theme.subtext
-        font.family: "monospace"
-        font.pixelSize: s(10)
+      onSeekReleased: {
+        root.seekDragging = false
+        root.commitSeek()
       }
-
-      Rectangle {
-        id: seekTrack
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: s(5)
-        radius: height / 2
-        color: Theme.surfaceHigh
-
-        Rectangle {
-          width: Math.round((seekTrack.width - seekKnob.width) * (root.seeking ? root.seekPreview : root.seekFraction) + seekKnob.width / 2)
-          height: parent.height
-          radius: parent.radius
-          color: Theme.mauve
-
-          Behavior on width {
-            enabled: !root.seeking
-            NumberAnimation {
-              duration: 300
-              easing.type: Easing.OutCubic
-            }
-          }
-        }
-
-        Rectangle {
-          id: seekKnob
-
-          x: Math.round((seekTrack.width - width) * (root.seeking ? root.seekPreview : root.seekFraction))
-          y: Math.round((seekTrack.height - height) / 2)
-          width: s(11)
-          height: s(11)
-          radius: width / 2
-          color: Theme.text
-
-          Behavior on x {
-            enabled: !root.seeking
-            NumberAnimation {
-              duration: 300
-              easing.type: Easing.OutCubic
-            }
-          }
-        }
-
-        MouseArea {
-          anchors.fill: parent
-          enabled: root.target && root.target.canSeek
-          cursorShape: Qt.PointingHandCursor
-          onClicked: mouse => {
-            root.previewSeek(mouse.x / seekTrack.width)
-            root.commitSeek()
-          }
-          onPositionChanged: mouse => {
-            if (pressed) {
-              root.previewSeek(mouse.x / seekTrack.width)
-            }
-          }
-          onPressed: mouse => {
-            root.seekDragging = true
-            root.previewSeek(mouse.x / seekTrack.width)
-          }
-          onReleased: {
-            root.seekDragging = false
-            root.commitSeek()
-          }
-          onWheel: e => {
-            root.wheelSeek(e.angleDelta.y)
-            e.accepted = true
-          }
-        }
+      onSeekClicked: fraction => {
+        root.previewSeek(fraction)
+        root.commitSeek()
       }
+      onSeekDragged: fraction => root.previewSeek(fraction)
+      onSeekWheeled: angleDelta => root.wheelSeek(angleDelta)
     }
 
-    Item {
-      width: parent.width
-      height: s(45)
-
-      Rectangle {
-        width: s(35)
-        height: s(35)
-        radius: s(17.5)
-        x: parent.width * 3 / 10 - width / 2
-        anchors.verticalCenter: parent.verticalCenter
-        opacity: root.target && root.target.canGoPrevious ? 1 : 0
-        visible: opacity > 0.01
-
-        Behavior on opacity {
-          NumberAnimation {
-            duration: 200
-            easing.type: Easing.OutCubic
-          }
-        }
-
-        color: prevHover.containsMouse && root.target && root.target.canGoPrevious ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.08)
-
-        Text {
-          anchors.centerIn: parent
-          text: Icons.get("player-track-prev")
-          font.family: Theme.iconFamily
-          font.pixelSize: s(17)
-          color: Theme.text
-        }
-
-        MouseArea {
-          id: prevHover
-
-          anchors.fill: parent
-          hoverEnabled: true
-          enabled: root.target && root.target.canGoPrevious
-          cursorShape: Qt.PointingHandCursor
-          onClicked: if (root.target) {
-            root.target.previous()
-          }
-        }
-      }
-
-      Rectangle {
-        width: s(44)
-        height: s(44)
-        radius: s(22)
-        x: parent.width / 2 - width / 2
-        anchors.verticalCenter: parent.verticalCenter
-        color: playHover.containsMouse ? Qt.lighter(Theme.mauve, 1.15) : Theme.mauve
-
-        Text {
-          anchors.centerIn: parent
-          text: root.target && root.target.isPlaying ? Icons.get("player-pause") : Icons.get("player-play")
-          font.family: Theme.iconFamily
-          font.pixelSize: s(17)
-          color: Theme.onAccent
-        }
-
-        MouseArea {
-          id: playHover
-
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: if (root.target) {
-            root.target.togglePlaying()
-          }
-        }
-      }
-
-      Rectangle {
-        width: s(35)
-        height: s(35)
-        radius: s(17.5)
-        x: parent.width * 7 / 10 - width / 2
-        anchors.verticalCenter: parent.verticalCenter
-        opacity: root.target && root.target.canGoNext ? 1 : 0
-        visible: opacity > 0.01
-
-        Behavior on opacity {
-          NumberAnimation {
-            duration: 200
-            easing.type: Easing.OutCubic
-          }
-        }
-
-        color: nextHover.containsMouse && root.target && root.target.canGoNext ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.08)
-
-        Text {
-          anchors.centerIn: parent
-          text: Icons.get("player-track-next")
-          font.family: Theme.iconFamily
-          font.pixelSize: s(17)
-          color: Theme.text
-        }
-
-        MouseArea {
-          id: nextHover
-
-          anchors.fill: parent
-          hoverEnabled: true
-          enabled: root.target && root.target.canGoNext
-          cursorShape: Qt.PointingHandCursor
-          onClicked: if (root.target) {
-            root.target.next()
-          }
-        }
-      }
+    AudioDashboardTransport {
+      target: root.target
+      scaleFn: n => root.s(n)
     }
   }
 
@@ -641,97 +308,19 @@ PanelBase {
     }
   }
 
-  Popup {
+  AudioDashboardPlayerPopup {
     id: playerPopup
 
-    popupType: Popup.Item
-    modal: false
-    padding: s(3)
-    width: s(176)
-    height: playerColumn.implicitHeight + s(6)
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    players: root.players
+    target: root.target
+    scaleFn: n => root.s(n)
+    onPlayerPicked: player => {
+      root.picked = player
+      root.closePopup(playerPopup)
+    }
     onClosed: {
       if (root.routeDismissedAt === 0) {
         root.routeDismissedAt = Date.now()
-      }
-    }
-
-    background: Rectangle {
-      color: Theme.surfaceHigh
-      radius: Theme.rowRadius
-      border.width: 1
-      border.color: Theme.surfaceHigher
-      antialiasing: true
-    }
-
-    contentItem: Column {
-      id: playerColumn
-
-      spacing: s(1)
-
-      Repeater {
-        model: root.players
-
-        delegate: Item {
-          id: playerOption
-
-          required property var modelData
-
-          readonly property bool current: root.target === modelData
-
-          width: playerColumn.width
-          height: s(22)
-
-          Rectangle {
-            anchors.fill: parent
-            radius: s(6)
-            color: playerMouse.containsMouse ? Theme.surfaceHigher : "transparent"
-            antialiasing: true
-          }
-
-          Item {
-            id: playerCheck
-
-            anchors.left: parent.left
-            anchors.leftMargin: s(6)
-            anchors.verticalCenter: parent.verticalCenter
-            width: s(16)
-            height: width
-
-            Icon {
-              anchors.centerIn: parent
-              visible: playerOption.current
-              name: "check"
-              color: Theme.primary
-              font.pixelSize: s(9)
-            }
-          }
-
-          Text {
-            anchors.left: playerCheck.right
-            anchors.leftMargin: s(4)
-            anchors.right: parent.right
-            anchors.rightMargin: s(6)
-            anchors.verticalCenter: parent.verticalCenter
-            text: playerOption.modelData.identity || "Unknown player"
-            color: playerOption.current ? Theme.text : Theme.subtext
-            font.family: "monospace"
-            font.pixelSize: s(10)
-            elide: Text.ElideRight
-          }
-
-          MouseArea {
-            id: playerMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-              root.picked = playerOption.modelData
-              root.closePopup(playerPopup)
-            }
-          }
-        }
       }
     }
   }
@@ -765,10 +354,16 @@ PanelBase {
 
     interval: 1000
     repeat: true
-    running: root.open && root.target !== null && root.target.isPlaying && root.target.positionSupported
+    running: root.open && root.target !== null && root.target.isPlaying
+      && root.target.positionSupported
     onTriggered: {
       if (root.target && !positionProc.running) {
-        positionProc.command = ["playerctl", "-p", root.target.dbusName.replace("org.mpris.MediaPlayer2.", ""), "position"]
+        positionProc.command = [
+          "playerctl",
+          "-p",
+          root.target.dbusName.replace("org.mpris.MediaPlayer2.", ""),
+          "position"
+        ]
         positionProc.targetName = root.target.dbusName
         positionProc.running = true
       }
@@ -785,7 +380,9 @@ PanelBase {
       onStreamFinished: {
         const value = parseFloat(text)
         if (!isNaN(value) && root.target && root.target.dbusName === positionProc.targetName) {
-          root.localPosition = Math.max(0, Math.min(value, root.target.length > 0 ? root.target.length : value))
+          root.localPosition = Math.max(0, Math.min(
+            value,
+            root.target.length > 0 ? root.target.length : value))
         }
       }
     }
