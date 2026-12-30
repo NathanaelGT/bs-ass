@@ -109,7 +109,7 @@ ShellRoot {
     }
 
     function toggleSlowPanels(): real {
-      Panels.animSlowdown = Panels.animSlowdown === 1 ? 5 : 1
+      Panels.animSlowdown = Panels.animSlowdown === 1 ? 10 : 1
       return Panels.animSlowdown
     }
 
