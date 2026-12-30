@@ -40,11 +40,19 @@ for dev in /sys/class/input/input*; do
 done
 
 for key in "${!names[@]}"; do
-  printf 'input\t%s\t%s\t%s\t%s\t%s\t%s\n' "$key" "${names[$key]}" "${types[$key]:-other}" "${levels[$key]:-}" "${percents[$key]:--1}" "${charging[$key]:-false}"
+  printf 'input\t%s\t%s\t%s\t%s\t%s\t%s\ttrue\n' "$key" "${names[$key]}" "${types[$key]:-other}" "${levels[$key]:-}" "${percents[$key]:--1}" "${charging[$key]:-false}"
 done
 
 prop() {
   busctl --user get-property org.kde.kdeconnect "$1" "$2" "$3" 2>/dev/null | cut -d' ' -f2-
+}
+
+on_usb() {
+  local dev route
+  route=$(ip -o route get "$1" 2>/dev/null) || return 1
+  [[ $route != *" via "* ]] || return 1
+  dev=$(awk '{for (i = 1; i <= NF; i++) if ($i == "dev") { print $(i + 1); exit }}' <<<"$route")
+  [[ -n $dev && $(readlink -f "/sys/class/net/$dev/device" 2>/dev/null) == */usb* ]]
 }
 
 tailnet=""
@@ -74,13 +82,23 @@ for id in "${words[@]:2}"; do
   charge=-1
   charging=false
   via=""
+  usb=false
   if [[ $reachable == true ]]; then
     charge=$(prop "$path/battery" org.kde.kdeconnect.device.battery charge)
     charging=$(prop "$path/battery" org.kde.kdeconnect.device.battery isCharging)
-    address=$(prop "$path" org.kde.kdeconnect.device reachableAddresses | cut -d' ' -f2)
-    address=${address//\"/}
+    addresses=()
+    while IFS= read -r candidate; do
+      [[ -n $candidate ]] && addresses+=("$candidate")
+    done < <(prop "$path" org.kde.kdeconnect.device reachableAddresses | grep -o '"[^"]*"' | tr -d '"')
+    address=${addresses[0]:-}
     [[ -z $address ]] || via=$(route "$address")
+    for candidate in "${addresses[@]}"; do
+      if on_usb "$candidate"; then
+        usb=true
+        break
+      fi
+    done
   fi
   type=${type#\"}
-  printf 'phone\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$name" "${type%\"}" "${charge:--1}" "${charging:-false}" "${reachable:-false}" "$via"
+  printf 'phone\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$name" "${type%\"}" "${charge:--1}" "${charging:-false}" "${reachable:-false}" "$via" "$usb"
 done

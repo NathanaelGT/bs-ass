@@ -64,7 +64,7 @@ Singleton {
   readonly property var phones: root.scanned.filter(record => record.extra.phoneId).map(record => root.makeDevice(record.key, record.rawName, record.type, record.battery, record.extra)).sort((a, b) => a.phoneId.localeCompare(b.phoneId))
 
   readonly property bool lowBattery: root.devices.some(d => root.isLow(d.battery))
-  readonly property bool highBattery: root.devices.some(d => root.isHigh(d.battery))
+  readonly property bool highBattery: root.devices.some(d => !d.usb && root.isHigh(d.battery))
 
   function makeDevice(key, rawName, type, battery, extra) {
     const alias = root.aliases[key]
@@ -136,7 +136,7 @@ Singleton {
     const lines = text.split("\n")
     for (let i = 0; i < lines.length; i++) {
       const f = lines[i].split("\t")
-      if (f[0] === "input" && f.length >= 7) {
+      if (f[0] === "input" && f.length >= 8) {
         const pct = parseInt(f[5])
         out.push({
           key: "input:" + f[2],
@@ -148,10 +148,11 @@ Singleton {
             charging: f[6] === "true"
           } : null,
           extra: {
-            usbPath: f[1]
+            usbPath: f[1],
+            usb: f[7] === "true"
           }
         })
-      } else if (f[0] === "phone" && f.length >= 8) {
+      } else if (f[0] === "phone" && f.length >= 9) {
         const charge = parseInt(f[4])
         out.push({
           key: "phone:" + f[1],
@@ -165,7 +166,8 @@ Singleton {
           extra: {
             phoneId: f[1],
             reachable: f[6] === "true",
-            route: f[7]
+            route: f[7],
+            usb: f[8] === "true"
           }
         })
       }
